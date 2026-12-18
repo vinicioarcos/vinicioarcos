@@ -194,6 +194,45 @@ def demanda_profesionales(ind, ruta_matriz):
     return t.sort_values("intensidad_prov", ascending=False)
 
 
+def sensibilidad(ind, ruta_matriz, n_sim=5000, p_cambio=0.5, semilla=2026):
+    """Prueba de robustez de la razón Cotopaxi / país frente a los pesos de la matriz.
+
+    En cada simulación, cada celda de la matriz cambia con probabilidad `p_cambio`
+    (la mitad sube un punto y la otra mitad baja un punto), respetando el rango
+    0 a 3. Se recalcula la razón de cada familia y se resume su distribución.
+
+    Clasificación (con umbral de 90 % de las simulaciones):
+      - "por encima del país": la razón supera 1 en al menos el 90 % de los casos;
+      - "por debajo del país": la razón es menor que 1 en al menos el 90 %;
+      - "incierta": en los demás casos.
+    """
+    m = pd.read_csv(ruta_matriz, index_col="codigo").reindex(CODIGOS).drop("B")
+    w_p = ind["estructura_prov_sin_minas"].reindex(m.index).values
+    w_n = ind["estructura_pais_sin_minas"].reindex(m.index).values
+    rng = np.random.default_rng(semilla)
+    base = m.values.astype(float)
+    cambia = rng.random((n_sim,) + base.shape) < p_cambio
+    signo = np.where(rng.random((n_sim,) + base.shape) < 0.5, -1.0, 1.0)
+    sim = np.clip(base + cambia * signo, 0, 3)
+    num = np.einsum("i,sif->sf", w_p, sim)
+    den = np.einsum("i,sif->sf", w_n, sim)
+    razon = num / den
+    base_razon = (w_p @ base) / (w_n @ base)
+    t = pd.DataFrame({
+        "razon_base": base_razon,
+        "mediana": np.median(razon, axis=0),
+        "p5": np.percentile(razon, 5, axis=0),
+        "p95": np.percentile(razon, 95, axis=0),
+        "pct_sobre_1": (razon > 1).mean(axis=0),
+    }, index=m.columns)
+    t["clasificacion"] = np.where(t["pct_sobre_1"] >= 0.9, "por encima del país",
+                          np.where(t["pct_sobre_1"] <= 0.1, "por debajo del país", "incierta"))
+    ranking = (-razon).argsort(axis=1).argsort(axis=1) + 1  # 1 = mayor razón
+    t["rango_mediano"] = np.median(ranking, axis=0)
+    t["en_top3"] = (ranking <= 3).mean(axis=0)
+    return t.sort_values("mediana", ascending=False)
+
+
 # --------------------------------------------------------------------------
 # Gráficos
 # --------------------------------------------------------------------------
@@ -236,6 +275,23 @@ def g_demanda(t, ruta):
     fig.tight_layout(); fig.savefig(ruta, dpi=150); plt.close(fig)
 
 
+def g_sensibilidad(t, ruta):
+    d = t.sort_values("mediana")
+    fig, ax = plt.subplots(figsize=(9, 6))
+    colores = {"por encima del país": COLOR_PROV, "por debajo del país": COLOR_ALERTA, "incierta": COLOR_PAIS}
+    for i, (f, r) in enumerate(d.iterrows()):
+        c = colores[r["clasificacion"]]
+        ax.hlines(i, r["p5"], r["p95"], color=c, lw=6, alpha=0.55)
+        ax.plot(r["mediana"], i, "o", color=c, ms=7)
+    ax.axvline(1, color="black", lw=1, ls="--")
+    ax.set_yticks(range(len(d)), d.index)
+    ax.set_xlabel("Razón Cotopaxi / Ecuador (mediana y rango de 5 % a 95 %)")
+    ax.set_title("Robustez frente a cambios de un punto en los pesos de la matriz")
+    from matplotlib.lines import Line2D
+    ax.legend(handles=[Line2D([0], [0], color=c, lw=6, alpha=0.55, label=k) for k, c in colores.items()], loc="lower right")
+    fig.tight_layout(); fig.savefig(ruta, dpi=150); plt.close(fig)
+
+
 # --------------------------------------------------------------------------
 # Ejecución
 # --------------------------------------------------------------------------
@@ -258,16 +314,18 @@ def main(carpeta="datos_bce", salida="resultados_matriz", provincia="COTOPAXI"):
     t_can = tabla_cantones(ind)
     t_cre, tot_cre = crecimiento(libros, provincia)
     t_dem = demanda_profesionales(ind, Path(__file__).parent / "perfiles_por_sector.csv")
+    t_sen = sensibilidad(ind, Path(__file__).parent / "perfiles_por_sector.csv")
     serie = pd.DataFrame({a: {"vab_prov_miles_usd": i["vab_prov"], "participacion_pais": i["participacion_pais"],
                               "krugman": i["krugman"], "hhi_prov": i["hhi_prov"], "hhi_pais": i["hhi_pais"]}
                           for a, i in por_anio.items()}).T
 
     for nombre, t in {"sectores": t_sec, "cantones": t_can, "crecimiento": t_cre,
-                      "demanda_profesionales": t_dem, "serie_anual": serie}.items():
+                      "demanda_profesionales": t_dem, "sensibilidad": t_sen, "serie_anual": serie}.items():
         t.to_csv(out / f"{nombre}.csv", encoding="utf-8-sig")
     g_estructura(t_sec, anio, provincia, out / "estructura_productiva.png")
     g_lq(t_sec, anio, out / "cociente_localizacion.png")
     g_demanda(t_dem, out / "demanda_profesionales.png")
+    g_sensibilidad(t_sen, out / "sensibilidad_pesos.png")
 
     espec = t_sec[t_sec["clasificacion"] == "especializada"].sort_values("lq_sin_minas", ascending=False)
     pobre = t_sec[(t_sec["clasificacion"] == "poco presente")].sort_values("lq_sin_minas")
@@ -290,6 +348,7 @@ def main(carpeta="datos_bce", salida="resultados_matriz", provincia="COTOPAXI"):
         "tabla_cantones": t_can.reset_index().to_dict(orient="records"),
         "tabla_crecimiento": t_cre.reset_index().rename(columns={"index": "codigo"}).to_dict(orient="records"),
         "tabla_demanda": t_dem.reset_index().rename(columns={"index": "familia"}).to_dict(orient="records"),
+        "sensibilidad": t_sen.reset_index().rename(columns={"index": "familia"}).to_dict(orient="records"),
         "serie_anual": serie.reset_index().rename(columns={"index": "anio"}).to_dict(orient="records"),
         "advertencia": "La matriz sector-perfil es una hipótesis de trabajo; validar con encuesta y entrevistas.",
     }
@@ -305,6 +364,8 @@ def main(carpeta="datos_bce", salida="resultados_matriz", provincia="COTOPAXI"):
          f"- Crecimiento nominal {tot_cre['anio0']}-{tot_cre['anio1']}: provincia {pct(tot_cre['var_prov_total'])}, país {pct(tot_cre['var_pais_total'])}.",
          "", "## Demanda potencial por familia profesional (hipótesis)",
          *[f"- {f}: {pct(r['intensidad_prov'])} (razón frente al país {num(r['razon_prov_pais'])})" for f, r in t_dem.head(6).iterrows()],
+         "", "## Robustez frente a los pesos (5.000 simulaciones, cambios de ±1 punto)",
+         *[f"- {f}: {r['clasificacion']} (mediana {num(r['mediana'])}, rango {num(r['p5'])} a {num(r['p95'])}; supera 1 en {pct(r['pct_sobre_1'], 0)} de los casos)" for f, r in t_sen.iterrows()],
          "", "La matriz sector-perfil es una hipótesis de trabajo; validar con la encuesta y las entrevistas."]
     (out / "resumen_matriz.md").write_text("\n".join(l for l in L), encoding="utf-8")
     print("\n".join(L))

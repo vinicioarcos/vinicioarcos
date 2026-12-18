@@ -63,6 +63,9 @@ const lat = R.tabla_cantones.find((c) => c.canton === "Latacunga");
 const top3 = R.top3_sectores;
 const agro = S["A"], manu = S["C-J"], prof = S["L-M-N"], apu = S["O"], tur = S["I"];
 const demandaMap = Object.fromEntries(R.tabla_demanda.map((d) => [d.familia, d]));
+const sens = Object.fromEntries(R.sensibilidad.map((d) => [d.familia, d]));
+const sobre = R.sensibilidad.filter((d) => d.clasificacion === 'por encima del país').map((d) => d.familia.toLowerCase());
+const bajo = R.sensibilidad.filter((d) => d.clasificacion === 'por debajo del país').map((d) => d.familia.toLowerCase());
 
 // ---------- contenido ----------
 const portada = [
@@ -83,7 +86,7 @@ const resumen = [
   bullet(run("Concentración territorial. ", { bold: true }), `Latacunga aporta el ${pct(lat.peso_provincial)} del VAB provincial; Salcedo y La Maná siguen con ${pct(R.tabla_cantones[1].peso_provincial)} y ${pct(R.tabla_cantones[2].peso_provincial)}.`),
   bullet(run("Dependencia creciente. ", { bold: true }), `Entre ${R.crecimiento.anio0} y ${R.crecimiento.anio1}, mientras el VAB provincial cayó ${pct(-R.crecimiento.var_prov_total)}, la agricultura creció ${pct(C["A"].var_prov)}. El índice de concentración sectorial (HHI) subió de ${n2(s0.hhi_prov, 3)} a ${n2(s1.hhi_prov, 3)}.`),
   bullet(run("Mercado laboral. ", { bold: true }), "En 2025 el empleo adecuado fue 25,7 % de la población económicamente activa, contra 37,1 % nacional; el 63,1 % de las personas con empleo trabajaba en el sector informal y el desempleo fue de 2,1 %."),
-  bullet(run("Demanda de profesionales (hipótesis). ", { bold: true }), `Según la matriz sector-perfil, la estructura productiva favorece relativamente a veterinaria y zootecnia (${n2(demandaMap["Veterinaria y zootecnia"].razon_prov_pais)} veces la intensidad nacional), agronomía y agroindustria (${n2(demandaMap["Agronomía y agroindustria"].razon_prov_pais)}) y ambiente (${n2(demandaMap["Ambiente y minería"].razon_prov_pais)}), y menos a derecho y administración pública (${n2(demandaMap["Derecho y administración pública"].razon_prov_pais)}) y turismo (${n2(demandaMap["Turismo y hotelería"].razon_prov_pais)}). Estas cifras dependen de pesos asignados por el autor y deben validarse en el campo.`),
+  bullet(run("Demanda de profesionales (hipótesis robusta). ", { bold: true }), `Se probó la matriz sector-perfil con 5.000 simulaciones en las que cada peso cambia un punto. Solo ${sobre.join(" y ")} quedan por encima del promedio nacional en al menos el 90 % de los casos, y solo ${bajo.join(" y ")} queda por debajo. Para el resto, incluida Economía y finanzas (razón mediana ${n2(sens["Economía y finanzas"].mediana)}, por debajo del país en ${pct(1 - sens["Economía y finanzas"].pct_sobre_1, 0)} de las simulaciones), la matriz no permite afirmar nada con seguridad.`),
 ];
 
 const alcance = [
@@ -162,16 +165,24 @@ const demanda = [
   pie("Fuente: elaboración propia. Intensidad en escala 0 a 100 %. Razón = Cotopaxi / Ecuador."),
   imagen("demanda_profesionales.png"),
   pie("Gráfico 3. Intensidad de demanda potencial por familia profesional (hipótesis)."),
-  h2("6.3 Lectura"),
-  bullet(run("Por encima del promedio nacional: ", { bold: true }), `veterinaria y zootecnia (${n2(demandaMap["Veterinaria y zootecnia"].razon_prov_pais)}), agronomía y agroindustria (${n2(demandaMap["Agronomía y agroindustria"].razon_prov_pais)}), ambiente (${n2(demandaMap["Ambiente y minería"].razon_prov_pais)}), comercio exterior y logística (${n2(demandaMap["Comercio exterior y logística"].razon_prov_pais)}) y educación (${n2(demandaMap["Educación"].razon_prov_pais)}).`),
-  bullet(run("Por debajo: ", { bold: true }), `turismo (${n2(demandaMap["Turismo y hotelería"].razon_prov_pais)}), derecho y administración pública (${n2(demandaMap["Derecho y administración pública"].razon_prov_pais)}), ingeniería industrial y mecánica (${n2(demandaMap["Ingeniería industrial y mecánica"].razon_prov_pais)}) y las áreas de gestión y finanzas (alrededor de 0,90).`),
-  bullet(run("Economía: ", { bold: true }), `la familia economía y finanzas tiene una intensidad de ${pct(demandaMap["Economía y finanzas"].intensidad_prov, 0)} y una razón de ${n2(demandaMap["Economía y finanzas"].razon_prov_pais)}: similar a la del país, algo menor. En Cotopaxi su demanda proviene sobre todo de la agricultura y el comercio, es decir, de análisis de costos, precios y mercados, y de la planificación pública.`),
-  p("Esto sugiere que el economista cotopaxense tiene más posibilidades si combina su formación con el agro y el comercio exterior (economía agrícola, cadenas de valor, evaluación de proyectos), y menos como generalista de banca o servicios profesionales, que están poco desarrollados en la provincia."),
+  h2("6.3 Robustez frente a los pesos"),
+  p("Como los pesos son un juicio del autor, se repitió el cálculo 5.000 veces cambiando al azar cada celda de la matriz en un punto (la mitad de las veces hacia arriba y la otra mitad hacia abajo, con una probabilidad de cambio de 50 % por celda y semilla fija). Una familia se clasifica por encima o por debajo del país solo si su razón queda del mismo lado de 1 en al menos el 90 % de las simulaciones."),
+  tabla(["Familia profesional", "Razón base", "Mediana", "Rango 5 %-95 %", "Supera 1", "Clasificación"],
+    R.sensibilidad.map((f) => [f.familia, n2(f.razon_base), n2(f.mediana), `${n2(f.p5)} a ${n2(f.p95)}`, pct(f.pct_sobre_1, 0), f.clasificacion]),
+    [2500, 1000, 1000, 1500, 1000, 2026], [1, 2, 4]),
+  pie("Fuente: elaboración propia. Razón = intensidad en Cotopaxi / intensidad en Ecuador. \"Supera 1\" es la proporción de simulaciones con razón mayor a 1."),
+  imagen("sensibilidad_pesos.png"),
+  pie("Gráfico 4. Mediana y rango de la razón Cotopaxi / Ecuador en 5.000 simulaciones."),
+  h2("6.4 Lectura"),
+  bullet(run("Resiste a los cambios de pesos: ", { bold: true }), `${sobre.join(" y ")} por encima del promedio nacional (veterinaria: razón mediana ${n2(sens["Veterinaria y zootecnia"].mediana)}; agronomía: ${n2(sens["Agronomía y agroindustria"].mediana)}), y ${bajo.join(" y ")} por debajo (${n2(sens["Derecho y administración pública"].mediana)}). Son los resultados que el informe puede sostener.`),
+  bullet(run("Depende de los pesos: ", { bold: true }), `ambiente (${pct(sens["Ambiente y minería"].pct_sobre_1, 0)} de las simulaciones sobre 1), comercio exterior y logística (${pct(sens["Comercio exterior y logística"].pct_sobre_1, 0)}), educación (${pct(sens["Educación"].pct_sobre_1, 0)}) y salud (${pct(sens["Salud"].pct_sobre_1, 0)}). Turismo y hotelería es la más inestable, con un rango de ${n2(sens["Turismo y hotelería"].p5)} a ${n2(sens["Turismo y hotelería"].p95)}: su peso en el VAB es mínimo (0,4 %) y el turismo de la provincia puede estar mal medido por esa rama.`),
+  bullet(run("Economía y finanzas: ", { bold: true }), `razón mediana ${n2(sens["Economía y finanzas"].mediana)} y rango de ${n2(sens["Economía y finanzas"].p5)} a ${n2(sens["Economía y finanzas"].p95)}. En ${pct(1 - sens["Economía y finanzas"].pct_sobre_1, 0)} de las simulaciones queda por debajo del país, sin llegar al umbral de 90 %. Lo más prudente es concluir que la demanda estructural de economistas en Cotopaxi es similar o algo menor que la nacional, y que su fuente principal sería la agricultura y el comercio. Las otras familias de gestión y finanzas (contabilidad, administración) muestran el mismo patrón.`),
+  p("Esto sugiere que el economista cotopaxense tiene más posibilidades si combina su formación con el agro (economía agraria, cadenas de valor, evaluación de proyectos), y menos como generalista de banca o servicios profesionales, poco desarrollados en la provincia. Esta lectura sigue siendo una hipótesis: mide la estructura productiva, no puestos de trabajo ni salarios."),
 ];
 
 const implicaciones = [
   h1("7. Implicaciones para la carrera y la oferta académica"),
-  bullet("Orientar los perfiles de salida de Economía hacia economía agraria, cadenas de valor, comercio exterior y evaluación de proyectos, que son donde la estructura productiva de Cotopaxi muestra más intensidad."),
+  bullet("Orientar los perfiles de salida de Economía hacia economía agraria, cadenas de valor y evaluación de proyectos, donde la estructura productiva de Cotopaxi muestra más intensidad de forma robusta. El comercio exterior queda por confirmar (74 % de las simulaciones)."),
   bullet("Reforzar herramientas de análisis de datos (Excel avanzado, Python o R), que O*NET identifica como requisito del puesto y que la matriz señala como demanda transversal."),
   bullet("Articular convenios con GAD, cooperativas, floricultoras y lácteos para pasantías y proyectos aplicados."),
   bullet("Considerar que la demanda de servicios avanzados se concentra en Latacunga, y que fuera de ella domina el agro."),
@@ -181,6 +192,7 @@ const implicaciones = [
 const limites = [
   h1("8. Límites y próximos pasos"),
   bullet("Los datos de VAB son de 2018 a 2020. Hay que actualizarlos cuando el BCE publique cuentas cantonales más recientes; el informe regional 2018-2023 del BCE solo detalla las provincias principales y no incluye a Cotopaxi."),
+  bullet("La prueba de sensibilidad solo varía los pesos en un punto y con un diseño arbitrario (probabilidad de cambio de 50 %); no sustituye una validación con datos de ocupaciones."),
   bullet("La matriz sector-perfil es una hipótesis. Validarla con la encuesta a empresarios y el guion de entrevistas (carpeta del repositorio) y ajustar los pesos."),
   bullet("Falta el análisis de ocupaciones por provincia con la base de microdatos de la ENEMDU y el análisis del Registro Estadístico de Empresas a nivel cantonal."),
   bullet("Falta cruzar con la oferta académica provincial (titulados por carrera, SENESCYT) para medir brechas de oferta y demanda."),

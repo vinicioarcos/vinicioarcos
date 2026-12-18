@@ -518,6 +518,162 @@
       "sector_que_mas_aporta": "Otros servicios"
     }
   ],
+  "sensibilidad": [
+    {
+      "familia": "Veterinaria y zootecnia",
+      "razon_base": 1.8162341345928985,
+      "mediana": 1.5580357275294507,
+      "p5": 1.2255484520603657,
+      "p95": 2.211636682537169,
+      "pct_sobre_1": 1.0,
+      "clasificacion": "por encima del país",
+      "rango_mediano": 1.0,
+      "en_top3": 0.9722
+    },
+    {
+      "familia": "Agronomía y agroindustria",
+      "razon_base": 1.3451797067934876,
+      "mediana": 1.2586414793703393,
+      "p5": 1.022844632812915,
+      "p95": 1.5570670575900498,
+      "pct_sobre_1": 0.9684,
+      "clasificacion": "por encima del país",
+      "rango_mediano": 3.0,
+      "en_top3": 0.721
+    },
+    {
+      "familia": "Ambiente y minería",
+      "razon_base": 1.1428321241558357,
+      "mediana": 1.1313381606999537,
+      "p5": 0.8400932298009738,
+      "p95": 1.4828041672053536,
+      "pct_sobre_1": 0.7698,
+      "clasificacion": "incierta",
+      "rango_mediano": 4.0,
+      "en_top3": 0.3986
+    },
+    {
+      "familia": "Comercio exterior y logística",
+      "razon_base": 1.0769770326947536,
+      "mediana": 1.0723459719271338,
+      "p5": 0.8960062844509958,
+      "p95": 1.2768991178250628,
+      "pct_sobre_1": 0.7392,
+      "clasificacion": "incierta",
+      "rango_mediano": 5.0,
+      "en_top3": 0.2052
+    },
+    {
+      "familia": "Educación",
+      "razon_base": 1.0782994496407567,
+      "mediana": 1.031985388308022,
+      "p5": 0.7790387464246747,
+      "p95": 1.4736371689814127,
+      "pct_sobre_1": 0.5714,
+      "clasificacion": "incierta",
+      "rango_mediano": 6.0,
+      "en_top3": 0.2522
+    },
+    {
+      "familia": "Salud",
+      "razon_base": 1.065180689522136,
+      "mediana": 1.0082143492297406,
+      "p5": 0.7042696548626591,
+      "p95": 1.5416858532203077,
+      "pct_sobre_1": 0.5198,
+      "clasificacion": "incierta",
+      "rango_mediano": 6.0,
+      "en_top3": 0.219
+    },
+    {
+      "familia": "Contabilidad y auditoría",
+      "razon_base": 0.9072069302292978,
+      "mediana": 0.9219464745807822,
+      "p5": 0.8093575648655401,
+      "p95": 1.0338856279287043,
+      "pct_sobre_1": 0.1466,
+      "clasificacion": "incierta",
+      "rango_mediano": 9.0,
+      "en_top3": 0.0034
+    },
+    {
+      "familia": "Administración y gestión",
+      "razon_base": 0.9031276851097498,
+      "mediana": 0.9211405284202878,
+      "p5": 0.8136489584737414,
+      "p95": 1.0251490884560979,
+      "pct_sobre_1": 0.121,
+      "clasificacion": "incierta",
+      "rango_mediano": 9.0,
+      "en_top3": 0.002
+    },
+    {
+      "familia": "Economía y finanzas",
+      "razon_base": 0.9004951683019632,
+      "mediana": 0.9156946780588189,
+      "p5": 0.7654914776235356,
+      "p95": 1.0581793136554576,
+      "pct_sobre_1": 0.1666,
+      "clasificacion": "incierta",
+      "rango_mediano": 9.0,
+      "en_top3": 0.0066
+    },
+    {
+      "familia": "Ingeniería civil y arquitectura",
+      "razon_base": 0.9099388111860961,
+      "mediana": 0.9119938170627917,
+      "p5": 0.6734535213419856,
+      "p95": 1.1724134011259513,
+      "pct_sobre_1": 0.2944,
+      "clasificacion": "incierta",
+      "rango_mediano": 9.0,
+      "en_top3": 0.0526
+    },
+    {
+      "familia": "Sistemas y datos",
+      "razon_base": 0.9098911446821346,
+      "mediana": 0.9058607411633622,
+      "p5": 0.7571058894790751,
+      "p95": 1.0583978922438653,
+      "pct_sobre_1": 0.1546,
+      "clasificacion": "incierta",
+      "rango_mediano": 9.0,
+      "en_top3": 0.0056
+    },
+    {
+      "familia": "Ingeniería industrial y mecánica",
+      "razon_base": 0.8838035547657624,
+      "mediana": 0.9058059075638469,
+      "p5": 0.6913661426171053,
+      "p95": 1.102155208073021,
+      "pct_sobre_1": 0.2326,
+      "clasificacion": "incierta",
+      "rango_mediano": 9.0,
+      "en_top3": 0.0192
+    },
+    {
+      "familia": "Turismo y hotelería",
+      "razon_base": 0.31806638324491554,
+      "mediana": 0.765382396466121,
+      "p5": 0.36991874563933475,
+      "p95": 1.4862219867453381,
+      "pct_sobre_1": 0.2538,
+      "clasificacion": "incierta",
+      "rango_mediano": 13.0,
+      "en_top3": 0.142
+    },
+    {
+      "familia": "Derecho y administración pública",
+      "razon_base": 0.7175911573438668,
+      "mediana": 0.7467687125743581,
+      "p5": 0.6046064722204328,
+      "p95": 0.9491292644071412,
+      "pct_sobre_1": 0.0202,
+      "clasificacion": "por debajo del país",
+      "rango_mediano": 13.0,
+      "en_top3": 0.0004
+    }
+  ],
   "serie_anual": [
     {
       "anio": 2018,

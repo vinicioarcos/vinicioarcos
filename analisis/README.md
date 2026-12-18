@@ -49,5 +49,6 @@ python3 matriz_productiva.py datos_bce resultados_matriz COTOPAXI
 - **Datos:** `datos_bce/Can2018.xlsx`, `Can2019.xlsx` y `Can2020.xlsx` (BCE, miles de USD corrientes, sección Cuentas Cantonales). Se descargan de `https://contenido.bce.fin.ec/documentos/Estadisticas/SectorReal/CuentasProvinciales/Can2020.xlsx` (cambie el año).
 - **Indicadores:** participación nacional, estructura productiva, cociente de localización (sin minas y canteras), índice de Krugman, HHI, peso por cantón y crecimiento nominal.
 - **Demanda de profesionales:** usa `perfiles_por_sector.csv`, una matriz de pesos 0 a 3 entre 14 actividades y 14 familias profesionales. **Son hipótesis del autor, no datos.** Edite el CSV y vuelva a ejecutar para probar otros supuestos, o ajústelos con los resultados de la encuesta.
+- **Sensibilidad:** `sensibilidad()` repite el cálculo 5.000 veces cambiando cada peso en ±1 punto (probabilidad de cambio de 50 % por celda, semilla fija) y clasifica cada familia como por encima, por debajo o incierta frente al país, con un umbral de 90 % de las simulaciones. Resultados en `sensibilidad.csv` y `sensibilidad_pesos.png`.
 - **Provincia:** el tercer argumento permite analizar otra provincia (por ejemplo `TUNGURAHUA`).
 - **Límite:** los datos más recientes a nivel cantonal son de 2020, año de pandemia.
