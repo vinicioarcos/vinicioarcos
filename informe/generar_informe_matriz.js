@@ -85,7 +85,7 @@ const portada = [
   new Paragraph({ heading: HeadingLevel.TITLE, children: [run("Matriz productiva de Cotopaxi y demanda de profesionales")] }),
   new Paragraph({ spacing: { after: 120 }, children: [run("Autor: ", { bold: true }), pend("nombre y filiación")] }),
   new Paragraph({ spacing: { after: 120 }, children: [run("Fecha: ", { bold: true }), run("diciembre de 2026")] }),
-  new Paragraph({ spacing: { after: 120 }, children: [run("Estado: ", { bold: true }), run("Borrador. Estructura productiva con datos del Banco Central (2018-2020), empleo y ocupaciones con microdatos de la ENEMDU 2025, y demanda de profesionales estimada con una matriz de hipótesis contrastada con esos datos.")] }),
+  new Paragraph({ spacing: { after: 120 }, children: [run("Estado: ", { bold: true }), run("Borrador. Estructura productiva con datos del Banco Central (2018-2020), empleo y ocupaciones con microdatos de la ENEMDU 2025, y demanda de profesionales estimada con una matriz de hipótesis que se contrasta con esos datos.")] }),
   salto(),
 ];
 
@@ -99,7 +99,7 @@ const resumen = [
   bullet(run("Empleo y valor agregado no coinciden. ", { bold: true }), `La agricultura concentra el ${pct(EA["A"].emp_prov)} del empleo (país: ${pct(EA["A"].emp_pais)}) pero genera el ${pct(EA["A"].vab_prov)} del VAB: los empleos agrícolas producen menos de la mitad de lo que correspondería a su peso en ocupación (razón VAB/empleo de ${n2(EA["A"].vab_sobre_empleo)}).`),
   bullet(run("Mercado laboral de baja calidad. ", { bold: true }), `En 2025 el empleo adecuado fue 25,7 % de la PEA, contra 37,1 % nacional, y el ${pct(E.pct_informal.prov)} de los ocupados trabajaba en el sector informal (país: ${pct(E.pct_informal.pais)}). Solo el ${pct(E.pct_alta_calificacion.prov)} de los ocupados está en ocupaciones de alta calificación (país: ${pct(E.pct_alta_calificacion.pais)}).`),
   bullet(run("Graduados subutilizados. ", { bold: true }), `El ${pct(E.pct_superior.prov)} de los ocupados tiene educación superior (país: ${pct(E.pct_superior.pais)}). De ellos, solo el ${pct(E.sobrecalificacion.prov.en_ocupaciones_alta_calif)} trabaja en ocupaciones de alta calificación (país: ${pct(E.sobrecalificacion.pais.en_ocupaciones_alta_calif)}) y el ${pct(E.sobrecalificacion.prov.en_manuales_o_elementales_6_a_9)} en ocupaciones manuales o elementales. La mediana de su ingreso laboral es de USD ${Math.round(ing("Cotopaxi", "Con educación superior").mediana_usd)} (país: USD ${Math.round(ing("Ecuador", "Con educación superior").mediana_usd)}).`),
-  bullet(run("Demanda de profesionales. ", { bold: true }), `Se calculó con una matriz sector-perfil (hipótesis del autor) y tres ponderaciones: VAB, empleo y empleo con educación superior, cada una con 5.000 simulaciones de cambios en los pesos. Solo ${robustaSobre.join(" y ")} quedan por encima del promedio nacional en las tres. Para Economía y finanzas la razón con respecto al país va de ${n2(DT["Economía y finanzas"].mediana_vab)} a ${n2(DT["Economía y finanzas"].mediana_empleo)} según la ponderación y siempre es estadísticamente incierta: no se puede afirmar que haya más ni menos demanda estructural que en el resto del país.`),
+  bullet(run("Demanda de profesionales. ", { bold: true }), `Se estimó con una matriz sector-perfil (hipótesis del autor) y tres ponderaciones: VAB, empleo y empleo con educación superior. Cada una se probó con 5.000 simulaciones que alteran los pesos. Solo ${robustaSobre.join(" y ")} quedan por encima del promedio nacional en las tres. Para Economía y finanzas la razón con el país va de ${n2(DT["Economía y finanzas"].mediana_vab)} a ${n2(DT["Economía y finanzas"].mediana_empleo)} según la ponderación y siempre es incierta: los datos no permiten afirmar que haya más ni menos demanda estructural que en el resto del país.`),
 ];
 
 const alcance = [
@@ -129,7 +129,7 @@ const matriz = [
   bullet(run("Especializada: ", { bold: true }), R.especializada.map((e) => `${e.actividad.toLowerCase()} (${n2(e.lq)})`).join(", ") + ". La causa del peso de la enseñanza no se pudo determinar con estos datos y queda por confirmar."),
   bullet(run("Poco presente: ", { bold: true }), R.poco_presente.map((e) => `${e.actividad.toLowerCase()} (${n2(e.lq)})`).join(", ") + "."),
   bullet(run("Índice de Krugman: ", { bold: true }), `${n2(R.krugman)}. Es una diferencia moderada con la estructura nacional (0 sería igual y 1 totalmente distinta).`),
-  p("Estos resultados matizan la idea de que la manufactura es uno de los pilares de la provincia. En el VAB del BCE la manufactura es menos de una décima parte de la economía provincial, y la agricultura casi un tercio. Las cadenas de lácteos, molinería y flores aparecen en la literatura como impulsores. En las cuentas del BCE las flores se cuentan dentro de la agricultura, mientras que los lácteos y la molinería se cuentan dentro de la manufactura, que pesa poco."),
+  p("Estos resultados contradicen la idea de que la manufactura sea un pilar de la provincia: en el VAB del BCE no llega a una décima parte de la economía, y la agricultura casi alcanza un tercio. La literatura destaca las cadenas de lácteos, molinería y flores. En las cuentas del BCE las flores van dentro de la agricultura, y los lácteos y la molinería dentro de la manufactura, que pesa poco."),
 ];
 
 const territorio = [
@@ -201,7 +201,7 @@ const laboral = [
     ["Ingreso laboral mediano, alta calificación (USD al mes)", `${Math.round(ing("Cotopaxi", "Alta calificación (grupos 1 a 3)").mediana_usd)}`, `${Math.round(ing("Ecuador", "Alta calificación (grupos 1 a 3)").mediana_usd)}`],
   ], [5926, 1550, 1550], [1, 2]),
   pie("Fuente: elaboración propia con ENEMDU anual 2025. Ingreso laboral de ocupados con ingreso positivo."),
-  p(`Menos de cuatro de cada diez ocupados con educación superior trabaja en una ocupación que corresponde a su nivel, frente a la mitad en el país. El ingreso mediano de los graduados es USD ${Math.round(ing("Cotopaxi", "Con educación superior").mediana_usd)}, el doble del de quienes no lo tienen (USD ${Math.round(ing("Cotopaxi", "Sin educación superior").mediana_usd)}). Esa ventaja salarial indica que el título sigue valiendo, pero que el mercado local ofrece pocos puestos acordes. El nivel de instrucción no distingue la carrera, así que estos datos no dicen cuántos de esos graduados son economistas.`),
+  p(`Menos de cuatro de cada diez ocupados con educación superior trabaja en una ocupación que corresponde a su nivel, frente a la mitad en el país. El ingreso mediano de los graduados es USD ${Math.round(ing("Cotopaxi", "Con educación superior").mediana_usd)}, el doble del de quienes no lo tienen (USD ${Math.round(ing("Cotopaxi", "Sin educación superior").mediana_usd)}). La ventaja salarial indica que el título sigue valiendo, aunque el mercado local ofrece pocos puestos a su altura. El nivel de instrucción no distingue la carrera, así que estos datos no dicen cuántos de esos graduados son economistas.`),
   p("En el tejido empresarial, un estudio académico encuentra que Latacunga concentra el 55 % de las empresas de la provincia y que casi dos de cada tres mipymes carecen de estructura financiera formal (la zona de esa cifra no queda clara en la fuente)."),
 ];
 
@@ -219,7 +219,7 @@ const demanda = [
   imagen("demanda_profesionales.png"),
   pie("Gráfico 3. Intensidad de demanda potencial por familia profesional (hipótesis)."),
   h2("6.3 Robustez frente a los pesos (ponderación por VAB)"),
-  p("Como los pesos son un juicio del autor, con la ponderación por VAB se repitió el cálculo 5.000 veces cambiando al azar cada celda de la matriz en un punto (la mitad de las veces hacia arriba y la otra mitad hacia abajo, con una probabilidad de cambio de 50 % por celda y semilla fija). Una familia se clasifica por encima o por debajo del país solo si su razón queda del mismo lado de 1 en al menos el 90 % de las simulaciones."),
+  p("Como los pesos son un juicio del autor, con la ponderación por VAB se repitió el cálculo 5.000 veces. En cada repetición cada celda de la matriz cambia un punto, hacia arriba o hacia abajo con igual probabilidad, con una probabilidad de cambio de 50 % por celda y semilla fija. Una familia se clasifica por encima o por debajo del país solo si su razón queda del mismo lado de 1 en al menos el 90 % de las simulaciones."),
   tabla(["Familia profesional", "Razón base", "Mediana", "Rango 5 %-95 %", "Supera 1", "Clasificación"],
     R.sensibilidad.map((f) => [f.familia, n2(f.razon_base), n2(f.mediana), `${n2(f.p5)} a ${n2(f.p95)}`, pct(f.pct_sobre_1, 0), f.clasificacion]),
     [2500, 1000, 1000, 1500, 1000, 2026], [1, 2, 4]),
@@ -242,17 +242,17 @@ const demanda = [
   bullet(run("Robusta: ", { bold: true }), `${robustaSobre.join(" y ")} quedan por encima del promedio nacional con las tres ponderaciones (veterinaria: ${n2(DT["Veterinaria y zootecnia"].mediana_vab)}, ${n2(DT["Veterinaria y zootecnia"].mediana_empleo)} y ${n2(DT["Veterinaria y zootecnia"].mediana_superior)}; agronomía: ${n2(DT["Agronomía y agroindustria"].mediana_vab)}, ${n2(DT["Agronomía y agroindustria"].mediana_empleo)} y ${n2(DT["Agronomía y agroindustria"].mediana_superior)}).`),
   bullet(run("Depende de la ponderación: ", { bold: true }), `${dependePond.join(" y ")}. Una conclusión anterior, basada solo en el VAB, ubicaba a derecho y administración pública por debajo del país; al ponderar por empleo esa conclusión no se sostiene, porque el sector público pesa más como empleador de graduados en Cotopaxi que en el país.`),
   bullet(run("Economía y finanzas: ", { bold: true }), `razón mediana de ${n2(DT["Economía y finanzas"].mediana_vab)} (VAB), ${n2(DT["Economía y finanzas"].mediana_empleo)} (empleo) y ${n2(DT["Economía y finanzas"].mediana_superior)} (empleo con educación superior), siempre incierta. La demanda estructural de economistas en Cotopaxi no se distingue estadísticamente de la nacional: ni mayor ni menor. Sus fuentes principales serían el comercio, la administración pública y la agricultura.`),
-  p("Esto sugiere que el economista cotopaxense tiene más posibilidades si combina su formación con el agro y con la gestión pública, y que no puede esperar una demanda mayor que la del resto del país. La lectura sigue siendo una hipótesis: la matriz mide qué profesionales usa cada actividad, no cuántos puestos hay ni cuánto se paga, y el nivel de instrucción de la ENEMDU no distingue la carrera.")
+  p("En la práctica, el economista que se forma en Cotopaxi tendría más opciones si combina su formación con el agro o con la gestión pública, y no debería esperar más demanda que en el resto del país. Sigue siendo una hipótesis: la matriz mide qué profesionales usa cada actividad, no cuántos puestos hay ni cuánto se paga, y la ENEMDU no distingue la carrera.")
 ];
 
 const implicaciones = [
   h1("7. Implicaciones para la carrera y la oferta académica"),
   bullet("Orientar los perfiles de salida de Economía hacia economía agraria, cadenas de valor y evaluación de proyectos: es donde la demanda estructural de Cotopaxi supera de forma robusta a la nacional, y la agricultura emplea a casi seis de cada diez ocupados."),
   bullet(`Incluir formación en gestión y evaluación de políticas públicas: el sector público absorbe el ${pct(ES["O"].pct_de_los_con_superior_prov)} de los graduados de la provincia (país: ${pct(ES["O"].pct_de_los_con_superior_pais)}).`),
-  bullet("Reforzar herramientas de análisis de datos (Excel avanzado, Python o R), que O*NET identifica como requisito del puesto."),
+  bullet("Reforzar el análisis de datos (Excel avanzado, Python o R), que O*NET identifica como requisito del puesto."),
   bullet(`Preparar a los graduados para un mercado que los subutiliza: solo el ${pct(E.sobrecalificacion.prov.en_ocupaciones_alta_calif)} de los ocupados con educación superior está en ocupaciones de alta calificación. Fomentar emprendimiento, consultoría y servicios a mipymes como alternativas.`),
   bullet("Articular convenios con GAD, cooperativas, floricultoras y lácteos para pasantías y proyectos aplicados."),
-  bullet("Prever que muchos graduados trabajarán como consultores o en cargos cercanos (analista de costos, financiero, de proyectos) y no como economista."),
+  bullet("Asumir que muchos graduados trabajarán como consultores o en cargos cercanos (analista de costos, financiero o de proyectos) y no con el título de economista."),
 ];
 
 const limites = [
