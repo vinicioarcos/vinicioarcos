@@ -6,7 +6,7 @@ Fecha: 18 de diciembre de 2026. Estado: **borrador preliminar**.
 
 - Las actividades de la sección 2 salen de la ficha oficial de O*NET que pegó el usuario ([19-3011.00 Economists](https://www.onetonline.org/link/summary/19-3011.00)). Los salarios y proyecciones de O*NET son de **Estados Unidos** (BLS); no son datos de Ecuador.
 - **No encontré ninguna fuente que mida la demanda de economistas en Latacunga ni en Cotopaxi.** Lo de la sección 4 es evidencia indirecta. La demanda real hay que levantarla con trabajo de campo (sección 5).
-- Las cifras de empleo adecuado 2025 salen de una extracción de texto desordenada del boletín del INEC. Deben verificarse en el PDF.
+- Las cifras de empleo de 2025 se verificaron contra el boletín técnico anual del INEC. Una versión anterior de este borrador confundía el subempleo con el empleo adecuado; ya está corregido.
 
 ## 2. Qué hace un economista según O*NET, aplicado a Cotopaxi
 
@@ -53,7 +53,7 @@ Fecha: 18 de diciembre de 2026. Estado: **borrador preliminar**.
 - **Floricultura.** Concentra las principales fincas exportadoras de rosas del país y genera más de la mitad de la mano de obra local. Fuente: [Vistazo](https://www.vistazo.com/amp/portafolio/provincias/cotopaxi-provincia-florece-nuevas-exigencias-mercados-JM3970128).
 - **Pymes.** Una investigación de 2025 registra 991 pymes en el INEC para el cantón Latacunga. Un estudio de pymes de Latacunga halló prácticas de sostenibilidad empíricas y desarticuladas. Otro estudio, cuya zona no queda clara, indica que cerca del 65 % de las mipymes carecen de estructuras financieras formales.
 - **Lácteos.** Hay un estudio de 2025 sobre 33 empresas lácteas del cantón y una tesis de 2019 con un índice de competitividad de 0,57 para las micro y pequeñas empresas del sector.
-- **Empleo.** El empleo adecuado de Cotopaxi sería 17,3 % en 2024 y 20,5 % en 2025 (por verificar). Primicias señala que Cotopaxi no lidera el empleo adecuado del país, contra lo dicho por el presidente. Fuentes: [INEC, ENEMDU anual 2025](https://www.ecuadorencifras.gob.ec/documentos/web-inec/EMPLEO/2025/anual/Boletin_tecnico_anual_enero-diciembre_2025.pdf) y [Primicias](https://www.primicias.ec/economia/empleo-pleno-ecuador-cotopaxi-inec-daniel-noboa-108023/).
+- **Empleo.** El empleo adecuado de Cotopaxi fue 21,2 % en 2024 y 25,7 % en 2025 (INEC, tabla 5). En 2025 el subempleo fue 20,5 %, el otro empleo no pleno 29,0 %, el empleo no remunerado 22,4 % y el desempleo 2,1 %. Primicias señala que Cotopaxi no lidera el empleo adecuado del país, contra lo dicho por el presidente. Fuentes: [INEC, ENEMDU anual 2025](https://www.ecuadorencifras.gob.ec/documentos/web-inec/EMPLEO/2025/anual/Boletin_tecnico_anual_enero-diciembre_2025.pdf) y [Primicias](https://www.primicias.ec/economia/empleo-pleno-ecuador-cotopaxi-inec-daniel-noboa-108023/).
 
 ## 4. ¿Van a necesitar economistas los empresarios? Hipótesis de trabajo
 
@@ -65,7 +65,7 @@ Esto es una lectura de la evidencia indirecta, **no un resultado medido**.
   - Los GAD y las entidades públicas evalúan políticas y proyectos (tareas 3 y 4), y la concentración del VAB en Latacunga hace de la ciudad el polo natural de esa demanda.
 - **En contra.**
   - Casi todas las empresas son pequeñas y no contratan un economista a tiempo completo. Suelen contratar contadores, administradores o ingenieros comerciales.
-  - Solo el 20,5 % del empleo es adecuado (por verificar), así que el poder de compra de servicios especializados es limitado.
+  - Solo el 25,7 % del empleo es adecuado (2025), así que el poder de compra de servicios especializados es limitado.
   - El puesto de economista en O*NET exige maestría o doctorado en la mayoría de los casos. Pichincha concentra el empleo adecuado y la demanda de analistas, y el economista cotopaxense tiende a emigrar o a insertarse como consultor.
 - **Conclusión provisional.** La demanda probable es de **servicios** (consultoría, análisis de costos, evaluación de proyectos), del **sector público**, de **cooperativas y banca** y de **docencia**, más que de puestos fijos de economista en la empresa privada local. Esto debe contrastarse con datos propios.
 

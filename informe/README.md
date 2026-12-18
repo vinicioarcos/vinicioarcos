@@ -16,3 +16,13 @@ Con `resumen.json` presente, el informe llena solas las secciones de resumen, re
 Si la base viene de `generar_datos_simulados.py`, el informe lo advierte en la portada. No use un informe con esa marca para sacar conclusiones.
 
 Requiere Node.js y el paquete `docx` (`npm install docx`).
+
+## Informe de matriz productiva
+
+`informe_matriz_productiva_cotopaxi.docx` se genera con los resultados de `analisis/matriz_productiva.py`:
+
+```bash
+node generar_informe_matriz.js ../analisis/resultados_matriz informe_matriz_productiva_cotopaxi.docx
+```
+
+Las cifras se leen de `resumen_matriz.json`; si cambia los datos o la matriz de perfiles, vuelva a ejecutar el análisis y luego el generador.

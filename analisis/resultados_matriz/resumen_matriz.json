@@ -1,0 +1,548 @@
+{
+  "provincia": "COTOPAXI",
+  "anio": 2020,
+  "anios_disponibles": [
+    2018,
+    2019,
+    2020
+  ],
+  "vab_miles_usd": 1793900.567654411,
+  "participacion_pais": 0.01925247952362144,
+  "krugman": 0.26737314986420646,
+  "hhi_prov": 0.14552531566295573,
+  "hhi_pais": 0.10391955666887731,
+  "top3_sectores": [
+    {
+      "actividad": "Agricultura, ganadería y pesca",
+      "peso": 0.2921725961048898,
+      "lq": 2.698242501742017
+    },
+    {
+      "actividad": "Construcción",
+      "peso": 0.12828656176651929,
+      "lq": 1.2313210816210105
+    },
+    {
+      "actividad": "Transporte, información y comunicación",
+      "peso": 0.10973606681243855,
+      "lq": 1.383405747173233
+    }
+  ],
+  "especializada": [
+    {
+      "actividad": "Agricultura, ganadería y pesca",
+      "lq": 2.698242501742017
+    },
+    {
+      "actividad": "Transporte, información y comunicación",
+      "lq": 1.383405747173233
+    },
+    {
+      "actividad": "Enseñanza",
+      "lq": 1.362326526553597
+    }
+  ],
+  "poco_presente": [
+    {
+      "actividad": "Alojamiento y comida",
+      "lq": 0.17891043534362971
+    },
+    {
+      "actividad": "Actividades profesionales e inmobiliarias",
+      "lq": 0.37024463450999895
+    },
+    {
+      "actividad": "Manufactura",
+      "lq": 0.436097389163979
+    },
+    {
+      "actividad": "Administración pública",
+      "lq": 0.49531039076212896
+    },
+    {
+      "actividad": "Actividades financieras y de seguros",
+      "lq": 0.6857687914258891
+    },
+    {
+      "actividad": "Electricidad y agua",
+      "lq": 0.7307095422624802
+    },
+    {
+      "actividad": "Otros servicios",
+      "lq": 0.7369751996353089
+    }
+  ],
+  "peso_latacunga": 0.6252375234765007,
+  "crecimiento": {
+    "var_prov_total": -0.08139860306504043,
+    "var_pais_total": -0.06781301960074348,
+    "anio0": 2018,
+    "anio1": 2020
+  },
+  "demanda_top": [
+    {
+      "familia": "Administración y gestión",
+      "intensidad": 0.7554361036188437,
+      "razon": 0.9031276851097498
+    },
+    {
+      "familia": "Contabilidad y auditoría",
+      "intensidad": 0.7211272374838753,
+      "razon": 0.9072069302292978
+    },
+    {
+      "familia": "Economía y finanzas",
+      "intensidad": 0.5665446587315754,
+      "razon": 0.900495168301963
+    },
+    {
+      "familia": "Sistemas y datos",
+      "intensidad": 0.5664871851016261,
+      "razon": 0.9098911446821344
+    },
+    {
+      "familia": "Comercio exterior y logística",
+      "intensidad": 0.5369853872874366,
+      "razon": 1.0769770326947536
+    },
+    {
+      "familia": "Agronomía y agroindustria",
+      "intensidad": 0.39089803156478453,
+      "razon": 1.3451797067934879
+    }
+  ],
+  "tabla_sectores": [
+    {
+      "codigo": "A",
+      "actividad": "Agricultura, ganadería y pesca",
+      "vab_prov_miles_usd": 523868.62597623264,
+      "peso_prov": 0.2920276828170078,
+      "peso_pais": 0.10488523008063372,
+      "peso_prov_sin_minas": 0.2921725961048898,
+      "peso_pais_sin_minas": 0.10828255648491927,
+      "lq_sin_minas": 2.698242501742017,
+      "clasificacion": "especializada"
+    },
+    {
+      "codigo": "B",
+      "actividad": "Minas y canteras",
+      "vab_prov_miles_usd": 889.7481586496544,
+      "peso_prov": 0.0004959852149514797,
+      "peso_pais": 0.031374641628069605,
+      "peso_prov_sin_minas": null,
+      "peso_pais_sin_minas": null,
+      "lq_sin_minas": null,
+      "clasificacion": "—"
+    },
+    {
+      "codigo": "C-J",
+      "actividad": "Manufactura",
+      "vab_prov_miles_usd": 142014.49216469828,
+      "peso_prov": 0.07916519718279999,
+      "peso_pais": 0.17592278954313048,
+      "peso_prov_sin_minas": 0.07920448143454942,
+      "peso_pais_sin_minas": 0.1816210860294038,
+      "lq_sin_minas": 0.436097389163979,
+      "clasificacion": "poco presente"
+    },
+    {
+      "codigo": "D-E",
+      "actividad": "Electricidad y agua",
+      "vab_prov_miles_usd": 25972.97615604119,
+      "peso_prov": 0.01447849263462901,
+      "peso_pais": 0.0192021501983126,
+      "peso_prov_sin_minas": 0.014485677316406504,
+      "peso_pais_sin_minas": 0.019824125016288708,
+      "lq_sin_minas": 0.7307095422624802,
+      "clasificacion": "poco presente"
+    },
+    {
+      "codigo": "F",
+      "actividad": "Construcción",
+      "vab_prov_miles_usd": 230019.19324328037,
+      "peso_prov": 0.12822293352860614,
+      "peso_pais": 0.10091731451703036,
+      "peso_prov_sin_minas": 0.12828656176651929,
+      "peso_pais_sin_minas": 0.10418611658758616,
+      "lq_sin_minas": 1.2313210816210105,
+      "clasificacion": "similar al país"
+    },
+    {
+      "codigo": "G",
+      "actividad": "Comercio",
+      "vab_prov_miles_usd": 174155.91131312452,
+      "peso_prov": 0.0970822544199535,
+      "peso_pais": 0.09845289274235523,
+      "peso_prov_sin_minas": 0.09713042967699516,
+      "peso_pais_sin_minas": 0.10164186998762378,
+      "lq_sin_minas": 0.9556143515346781,
+      "clasificacion": "similar al país"
+    },
+    {
+      "codigo": "I",
+      "actividad": "Alojamiento y comida",
+      "vab_prov_miles_usd": 6728.6694621699835,
+      "peso_prov": 0.0037508597653034687,
+      "peso_pais": 0.020317321201037526,
+      "peso_prov_sin_minas": 0.0037527210594648,
+      "peso_pais_sin_minas": 0.020975417405122418,
+      "lq_sin_minas": 0.17891043534362971,
+      "clasificacion": "poco presente"
+    },
+    {
+      "codigo": "H-J",
+      "actividad": "Transporte, información y comunicación",
+      "vab_prov_miles_usd": 196757.9550836121,
+      "peso_prov": 0.10968163934575266,
+      "peso_pais": 0.07683439024286065,
+      "peso_prov_sin_minas": 0.10973606681243855,
+      "peso_pais_sin_minas": 0.07932312485810222,
+      "lq_sin_minas": 1.383405747173233,
+      "clasificacion": "especializada"
+    },
+    {
+      "codigo": "K",
+      "actividad": "Actividades financieras y de seguros",
+      "vab_prov_miles_usd": 52611.5200275565,
+      "peso_prov": 0.029328002329776805,
+      "peso_pais": 0.041445373406009685,
+      "peso_prov_sin_minas": 0.029342555803624288,
+      "peso_pais_sin_minas": 0.0427878261164577,
+      "lq_sin_minas": 0.6857687914258891,
+      "clasificacion": "poco presente"
+    },
+    {
+      "codigo": "L-M-N",
+      "actividad": "Actividades profesionales e inmobiliarias",
+      "vab_prov_miles_usd": 81732.18357286422,
+      "peso_prov": 0.04556115597852336,
+      "peso_pais": 0.11925518008945449,
+      "peso_prov_sin_minas": 0.04558376485193174,
+      "peso_pais_sin_minas": 0.12311796202599848,
+      "lq_sin_minas": 0.37024463450999895,
+      "clasificacion": "poco presente"
+    },
+    {
+      "codigo": "O",
+      "actividad": "Administración pública",
+      "vab_prov_miles_usd": 72862.42617454371,
+      "peso_prov": 0.040616758525147206,
+      "peso_pais": 0.07946924990736512,
+      "peso_prov_sin_minas": 0.04063691383358992,
+      "peso_pais_sin_minas": 0.08204332998357318,
+      "lq_sin_minas": 0.49531039076212896,
+      "clasificacion": "poco presente"
+    },
+    {
+      "codigo": "P",
+      "actividad": "Enseñanza",
+      "vab_prov_miles_usd": 157568.92894473328,
+      "peso_prov": 0.08783593237319741,
+      "peso_pais": 0.06248306058155284,
+      "peso_prov_sin_minas": 0.08787951931547491,
+      "peso_pais_sin_minas": 0.06450694279424465,
+      "lq_sin_minas": 1.362326526553597,
+      "clasificacion": "especializada"
+    },
+    {
+      "codigo": "Q",
+      "actividad": "Salud",
+      "vab_prov_miles_usd": 101096.2679346373,
+      "peso_prov": 0.05635555824971073,
+      "peso_pais": 0.04919297267440928,
+      "peso_prov_sin_minas": 0.05638352364380492,
+      "peso_pais_sin_minas": 0.05078637705406871,
+      "lq_sin_minas": 1.1102096056936157,
+      "clasificacion": "similar al país"
+    },
+    {
+      "codigo": "R-S-T-U",
+      "actividad": "Otros servicios",
+      "vab_prov_miles_usd": 27621.66944226746,
+      "peso_prov": 0.015397547634640518,
+      "peso_pais": 0.02024743318777837,
+      "peso_prov_sin_minas": 0.015405188380310693,
+      "peso_pais_sin_minas": 0.02090326565661087,
+      "lq_sin_minas": 0.7369751996353089,
+      "clasificacion": "poco presente"
+    }
+  ],
+  "tabla_cantones": [
+    {
+      "canton": "Latacunga",
+      "vab_miles_usd": 1121613.948283333,
+      "peso_provincial": 0.6252375234765007,
+      "actividad_principal": "Agricultura, ganadería y pesca",
+      "peso_actividad_principal": 0.2551341702836062
+    },
+    {
+      "canton": "Salcedo",
+      "vab_miles_usd": 281390.3225939024,
+      "peso_provincial": 0.15685948690112195,
+      "actividad_principal": "Agricultura, ganadería y pesca",
+      "peso_actividad_principal": 0.38519180469337827
+    },
+    {
+      "canton": "La Maná",
+      "vab_miles_usd": 169565.48482123588,
+      "peso_provincial": 0.09452334643215413,
+      "actividad_principal": "Agricultura, ganadería y pesca",
+      "peso_actividad_principal": 0.5080117232262765
+    },
+    {
+      "canton": "Pujilí",
+      "vab_miles_usd": 123183.62608034593,
+      "peso_provincial": 0.06866803450617828,
+      "actividad_principal": "Construcción",
+      "peso_actividad_principal": 0.25582039553506647
+    },
+    {
+      "canton": "Saquisilí",
+      "vab_miles_usd": 39161.03276902182,
+      "peso_provincial": 0.021830102222569814,
+      "actividad_principal": "Enseñanza",
+      "peso_actividad_principal": 0.2186547961363824
+    },
+    {
+      "canton": "Pangua",
+      "vab_miles_usd": 35316.59586914701,
+      "peso_provincial": 0.019687042027822482,
+      "actividad_principal": "Agricultura, ganadería y pesca",
+      "peso_actividad_principal": 0.4152344789052993
+    },
+    {
+      "canton": "Sigchos",
+      "vab_miles_usd": 23669.55723742537,
+      "peso_provincial": 0.013194464433652617,
+      "actividad_principal": "Enseñanza",
+      "peso_actividad_principal": 0.25392963717895806
+    }
+  ],
+  "tabla_crecimiento": [
+    {
+      "codigo": "A",
+      "actividad": "Agricultura, ganadería y pesca",
+      "var_prov": 0.09840905952727774,
+      "var_pais": 0.015265300881548649,
+      "diferencia_pp": 8.31437586457291
+    },
+    {
+      "codigo": "B",
+      "actividad": "Minas y canteras",
+      "var_prov": -0.5758335711732745,
+      "var_pais": -0.5259913004268066,
+      "diferencia_pp": -4.984227074646785
+    },
+    {
+      "codigo": "C-J",
+      "actividad": "Manufactura",
+      "var_prov": -0.026910337907695925,
+      "var_pais": 0.092776618733452,
+      "diferencia_pp": -11.968695664114792
+    },
+    {
+      "codigo": "D-E",
+      "actividad": "Electricidad y agua",
+      "var_prov": -0.04678167221885032,
+      "var_pais": 0.04597295289116854,
+      "diferencia_pp": -9.275462511001887
+    },
+    {
+      "codigo": "F",
+      "actividad": "Construcción",
+      "var_prov": -0.3033074875785938,
+      "var_pais": -0.22448271835090106,
+      "diferencia_pp": -7.882476922769277
+    },
+    {
+      "codigo": "G",
+      "actividad": "Comercio",
+      "var_prov": -0.1474446718488308,
+      "var_pais": -0.09739756220021967,
+      "diferencia_pp": -5.004710964861115
+    },
+    {
+      "codigo": "I",
+      "actividad": "Alojamiento y comida",
+      "var_prov": -0.28827987711173353,
+      "var_pais": -0.18200507962954482,
+      "diferencia_pp": -10.627479748218871
+    },
+    {
+      "codigo": "H-J",
+      "actividad": "Transporte, información y comunicación",
+      "var_prov": -0.09760305983928452,
+      "var_pais": -0.046189278599444994,
+      "diferencia_pp": -5.141378123983953
+    },
+    {
+      "codigo": "K",
+      "actividad": "Actividades financieras y de seguros",
+      "var_prov": -0.0514560220480903,
+      "var_pais": 0.04708288798617266,
+      "diferencia_pp": -9.853891003426297
+    },
+    {
+      "codigo": "L-M-N",
+      "actividad": "Actividades profesionales e inmobiliarias",
+      "var_prov": -0.29817560061135995,
+      "var_pais": -0.1275082658459693,
+      "diferencia_pp": -17.066733476539063
+    },
+    {
+      "codigo": "O",
+      "actividad": "Administración pública",
+      "var_prov": -0.18162421384652994,
+      "var_pais": 0.05036007042537238,
+      "diferencia_pp": -23.198428427190233
+    },
+    {
+      "codigo": "P",
+      "actividad": "Enseñanza",
+      "var_prov": -0.0251277935863633,
+      "var_pais": -0.024068955228383815,
+      "diferencia_pp": -0.10588383579794858
+    },
+    {
+      "codigo": "Q",
+      "actividad": "Salud",
+      "var_prov": 0.15904271588404995,
+      "var_pais": 0.2138327655679988,
+      "diferencia_pp": -5.479004968394885
+    },
+    {
+      "codigo": "R-S-T-U",
+      "actividad": "Otros servicios",
+      "var_prov": -0.04431947245446055,
+      "var_pais": -0.11306973134109399,
+      "diferencia_pp": 6.875025888663345
+    }
+  ],
+  "tabla_demanda": [
+    {
+      "familia": "Administración y gestión",
+      "intensidad_prov": 0.7554361036188437,
+      "intensidad_pais": 0.8364665551439071,
+      "razon_prov_pais": 0.9031276851097498,
+      "sector_que_mas_aporta": "Agricultura, ganadería y pesca"
+    },
+    {
+      "familia": "Contabilidad y auditoría",
+      "intensidad_prov": 0.7211272374838753,
+      "intensidad_pais": 0.7948872671217463,
+      "razon_prov_pais": 0.9072069302292978,
+      "sector_que_mas_aporta": "Agricultura, ganadería y pesca"
+    },
+    {
+      "familia": "Economía y finanzas",
+      "intensidad_prov": 0.5665446587315754,
+      "intensidad_pais": 0.6291479162513353,
+      "razon_prov_pais": 0.900495168301963,
+      "sector_que_mas_aporta": "Agricultura, ganadería y pesca"
+    },
+    {
+      "familia": "Sistemas y datos",
+      "intensidad_prov": 0.5664871851016261,
+      "intensidad_pais": 0.6225878649467738,
+      "razon_prov_pais": 0.9098911446821344,
+      "sector_que_mas_aporta": "Transporte, información y comunicación"
+    },
+    {
+      "familia": "Comercio exterior y logística",
+      "intensidad_prov": 0.5369853872874366,
+      "intensidad_pais": 0.49860430722818744,
+      "razon_prov_pais": 1.0769770326947536,
+      "sector_que_mas_aporta": "Agricultura, ganadería y pesca"
+    },
+    {
+      "familia": "Agronomía y agroindustria",
+      "intensidad_prov": 0.39089803156478453,
+      "intensidad_pais": 0.29059168049492085,
+      "razon_prov_pais": 1.3451797067934879,
+      "sector_que_mas_aporta": "Agricultura, ganadería y pesca"
+    },
+    {
+      "familia": "Ingeniería industrial y mecánica",
+      "intensidad_prov": 0.37850300273373166,
+      "intensidad_pais": 0.42826598817431516,
+      "razon_prov_pais": 0.8838035547657623,
+      "sector_que_mas_aporta": "Agricultura, ganadería y pesca"
+    },
+    {
+      "familia": "Veterinaria y zootecnia",
+      "intensidad_prov": 0.3373685977976746,
+      "intensidad_pais": 0.1857517108460768,
+      "razon_prov_pais": 1.8162341345928983,
+      "sector_que_mas_aporta": "Agricultura, ganadería y pesca"
+    },
+    {
+      "familia": "Ingeniería civil y arquitectura",
+      "intensidad_prov": 0.3192164916142845,
+      "intensidad_pais": 0.3508109421096008,
+      "razon_prov_pais": 0.9099388111860961,
+      "sector_que_mas_aporta": "Construcción"
+    },
+    {
+      "familia": "Ambiente y minería",
+      "intensidad_prov": 0.31588839418759096,
+      "intensidad_pais": 0.27640839587085025,
+      "razon_prov_pais": 1.142832124155836,
+      "sector_que_mas_aporta": "Agricultura, ganadería y pesca"
+    },
+    {
+      "familia": "Derecho y administración pública",
+      "intensidad_prov": 0.2769774251182523,
+      "intensidad_pais": 0.3859822160343677,
+      "razon_prov_pais": 0.7175911573438667,
+      "sector_que_mas_aporta": "Construcción"
+    },
+    {
+      "familia": "Educación",
+      "intensidad_prov": 0.10656022005344179,
+      "intensidad_pais": 0.09882247467430601,
+      "razon_prov_pais": 1.0782994496407567,
+      "sector_que_mas_aporta": "Enseñanza"
+    },
+    {
+      "familia": "Salud",
+      "intensidad_prov": 0.06151858643724182,
+      "intensidad_pais": 0.057754132272939,
+      "razon_prov_pais": 1.065180689522136,
+      "sector_que_mas_aporta": "Salud"
+    },
+    {
+      "familia": "Turismo y hotelería",
+      "intensidad_prov": 0.008887783852901699,
+      "intensidad_pais": 0.027943172623992707,
+      "razon_prov_pais": 0.3180663832449156,
+      "sector_que_mas_aporta": "Otros servicios"
+    }
+  ],
+  "serie_anual": [
+    {
+      "anio": 2018,
+      "vab_prov_miles_usd": 1952860.7006695266,
+      "participacion_pais": 0.019537212562712764,
+      "krugman": 0.23725350972532844,
+      "hhi_prov": 0.13323020694168877,
+      "hhi_pais": 0.10373513277411969
+    },
+    {
+      "anio": 2019,
+      "vab_prov_miles_usd": 1819705.4915952513,
+      "participacion_pais": 0.018039823937117245,
+      "krugman": 0.24045975928644647,
+      "hhi_prov": 0.13209699725343743,
+      "hhi_pais": 0.10391669270932802
+    },
+    {
+      "anio": 2020,
+      "vab_prov_miles_usd": 1793900.567654411,
+      "participacion_pais": 0.01925247952362144,
+      "krugman": 0.26737314986420646,
+      "hhi_prov": 0.14552531566295573,
+      "hhi_pais": 0.10391955666887731
+    }
+  ],
+  "advertencia": "La matriz sector-perfil es una hipótesis de trabajo; validar con encuesta y entrevistas."
+}

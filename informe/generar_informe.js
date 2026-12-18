@@ -166,9 +166,9 @@ const contexto = [
     ["Floricultura", "Principales fincas exportadoras de rosas del país; más de la mitad de la mano de obra local", "Vistazo"],
     ["Pymes del cantón", "991 registradas en el INEC (estudio de 2025)", "Repositorio UTC"],
     ["Estructura financiera de las mipymes", "Cerca del 65 % carece de estructura formal (zona no precisada en el estudio)", "Estudios académicos de pymes"],
-    ["Empleo adecuado provincial", "17,3 % (2024) y 20,5 % (2025); por verificar en el PDF original", "INEC, ENEMDU anual 2025"],
+    ["Empleo adecuado provincial", "21,2 % (2024) y 25,7 % (2025), frente a 37,1 % nacional en el boletín; subempleo 20,5 %, otro empleo no pleno 29,0 %, empleo no remunerado 22,4 % y desempleo 2,1 % (2025)", "INEC, ENEMDU anual 2025, tablas 3 a 8"],
   ], [2400, 3926, 2700]),
-  pie("Las cifras marcadas \"por verificar\" salieron de una extracción de texto desordenada y deben cotejarse con el documento fuente."),
+  pie("Cifras de empleo verificadas contra el boletín técnico anual del INEC; las demás cifras provienen de estudios de años anteriores."),
   p("El estudio de sistemas productivos describe a Cotopaxi con un tejido empresarial débil y a Latacunga como el centro de un esquema centro-periferia. Primicias señaló además que la provincia no lidera el empleo adecuado del país, a diferencia de lo afirmado en un discurso oficial."),
 ];
 
@@ -258,7 +258,7 @@ const limitaciones = [
   bullet("Si la muestra no es probabilística, los intervalos de confianza son solo orientativos y los resultados no se generalizan al cantón."),
   bullet("Los grupos con menos de 10 empresas no permiten conclusiones por sector o tamaño."),
   bullet("Los datos de O*NET (salarios, empleo, proyecciones) corresponden a Estados Unidos."),
-  bullet("Algunas cifras del contexto económico provienen de estudios de años anteriores y de extracciones de texto por verificar."),
+  bullet("Algunas cifras del contexto económico provienen de estudios de años anteriores (VAB de 2019 y 2020)."),
 ];
 
 const recomendaciones = [

@@ -1,3 +1,4 @@
 resultados/
 __pycache__/
 *.csv
+!perfiles_por_sector.csv
