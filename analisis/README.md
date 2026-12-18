@@ -52,3 +52,23 @@ python3 matriz_productiva.py datos_bce resultados_matriz COTOPAXI
 - **Sensibilidad:** `sensibilidad()` repite el cálculo 5.000 veces cambiando cada peso en ±1 punto (probabilidad de cambio de 50 % por celda, semilla fija) y clasifica cada familia como por encima, por debajo o incierta frente al país, con un umbral de 90 % de las simulaciones. Resultados en `sensibilidad.csv` y `sensibilidad_pesos.png`.
 - **Provincia:** el tercer argumento permite analizar otra provincia (por ejemplo `TUNGURAHUA`).
 - **Límite:** los datos más recientes a nivel cantonal son de 2020, año de pandemia.
+
+## Microdatos de la ENEMDU y demanda con tres ponderaciones
+
+`enemdu_ocupaciones.py` procesa la base de personas de la ENEMDU anual 2025 (INEC, licencia CC-BY-4.0). **No está en el repositorio** por su tamaño (136 MB); descárguela y descomprímala:
+
+```bash
+curl -L -o enemdu.zip https://www.ecuadorencifras.gob.ec/documentos/web-inec/EMPLEO/2025/anual/2_BDD_DATOS_ABIERTOS_ENEMDU_2025_CSV.zip
+python3 -c "import zipfile; zipfile.ZipFile('enemdu.zip').extractall('enemdu')"
+python3 enemdu_ocupaciones.py enemdu/BDDenemdu_personas_2025_anual.csv resultados_enemdu 5
+```
+
+- **Verificación:** antes de calcular, reproduce las cinco tasas de empleo publicadas por el INEC para la provincia (código 5 = Cotopaxi). Si la diferencia supera 0,6 puntos, avisa.
+- **Resultados:** empleo por actividad (agrupada en las 14 del BCE) frente al VAB, grupos de ocupación, instrucción, dónde trabajan los ocupados con educación superior, subutilización e ingresos.
+- **Límites:** la base solo trae el grupo de ocupación (un dígito de la CIUO-08), así que no aísla a los economistas. Los intervalos no incorporan estrato ni UPM.
+
+`demanda_combinada.py` (ejecutar después de `matriz_productiva.py` y `enemdu_ocupaciones.py`) repite la matriz sector-perfil con tres ponderaciones (VAB, empleo y empleo con educación superior), cada una con 5.000 simulaciones, y marca como robustas las familias que quedan del mismo lado del promedio nacional en las tres.
+
+```bash
+python3 demanda_combinada.py resultados_demanda
+```

@@ -26,3 +26,5 @@ node generar_informe_matriz.js ../analisis/resultados_matriz informe_matriz_prod
 ```
 
 Las cifras se leen de `resumen_matriz.json`; si cambia los datos o la matriz de perfiles, vuelva a ejecutar el análisis y luego el generador.
+
+Desde esta versión el informe de matriz productiva también lee `analisis/resultados_enemdu/` y `analisis/resultados_demanda/`. El orden es: `matriz_productiva.py`, `enemdu_ocupaciones.py`, `demanda_combinada.py` y luego `generar_informe_matriz.js`.

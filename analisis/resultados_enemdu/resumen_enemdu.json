@@ -1,0 +1,763 @@
+{
+  "provincia_codigo": 5,
+  "n_personas_pea": 3902,
+  "n_ocupados": 3788,
+  "poblacion_ocupada_expandida": 334253.887548343,
+  "validacion": [
+    {
+      "indicador": "Empleo adecuado",
+      "calculado": 25.672332815457576,
+      "publicado_inec": 25.7,
+      "diferencia_pp": -0.02766718454242323
+    },
+    {
+      "indicador": "Subempleo",
+      "calculado": 20.546032957207334,
+      "publicado_inec": 20.5,
+      "diferencia_pp": 0.046032957207334135
+    },
+    {
+      "indicador": "Otro empleo no pleno",
+      "calculado": 28.960737206068067,
+      "publicado_inec": 29.0,
+      "diferencia_pp": -0.03926279393193255
+    },
+    {
+      "indicador": "Empleo no remunerado",
+      "calculado": 22.379904359971306,
+      "publicado_inec": 22.4,
+      "diferencia_pp": -0.020095640028692685
+    },
+    {
+      "indicador": "Desempleo",
+      "calculado": 2.1190708302638352,
+      "publicado_inec": 2.1,
+      "diferencia_pp": 0.01907083026383516
+    }
+  ],
+  "pct_superior": {
+    "prov": 0.17689469326181578,
+    "prov_lo": 0.15906191161343564,
+    "prov_hi": 0.19626015236759525,
+    "pais": 0.21023746378643607
+  },
+  "pct_alta_calificacion": {
+    "prov": 0.07971406216556885,
+    "prov_lo": 0.06748260049992406,
+    "prov_hi": 0.09393918586382989,
+    "pais": 0.12499545033056442
+  },
+  "pct_profesionales_grupo2": {
+    "prov": 0.050272462825133694,
+    "pais": 0.07238385238951676
+  },
+  "pct_informal": {
+    "prov": 0.6306031161751241,
+    "pais": 0.5148742163660512
+  },
+  "sobrecalificacion": {
+    "prov": {
+      "n": 1035,
+      "en_ocupaciones_alta_calif": 0.393977540162263,
+      "alta_lo": 0.34931618999104264,
+      "alta_hi": 0.4404835162222108,
+      "en_ocupaciones_4_a_9": 0.5664173401039433,
+      "en_manuales_o_elementales_6_a_9": 0.3037000668789888
+    },
+    "pais": {
+      "n": 47561,
+      "en_ocupaciones_alta_calif": 0.5108783915436507,
+      "alta_lo": 0.5013343859113945,
+      "alta_hi": 0.5204144728754855,
+      "en_ocupaciones_4_a_9": 0.4789066588620581,
+      "en_manuales_o_elementales_6_a_9": 0.20055932759091807
+    }
+  },
+  "tabla_actividad": [
+    {
+      "codigo": "A",
+      "actividad": "Agricultura, ganadería y pesca",
+      "emp_prov": 0.5970798790797611,
+      "emp_prov_lo": 0.5729613825080571,
+      "emp_prov_hi": 0.6207378690019933,
+      "n_prov": 3788,
+      "emp_pais": 0.31105892414014613,
+      "vab_prov": 0.2920276828170078,
+      "vab_sobre_empleo": 0.4890931566260286,
+      "pct_superior_en_actividad": 0.05729679422586689,
+      "n_actividad": 1683,
+      "pct_alta_calif_en_actividad": 0.007308434877893658
+    },
+    {
+      "codigo": "B",
+      "actividad": "Minas y canteras",
+      "emp_prov": 0.0019039543835887257,
+      "emp_prov_lo": 0.0006557573848989221,
+      "emp_prov_hi": 0.005514912268018517,
+      "n_prov": 3788,
+      "emp_pais": 0.004044567744682515,
+      "vab_prov": 0.0004959852149514797,
+      "vab_sobre_empleo": 0.2605026775991382,
+      "pct_superior_en_actividad": 0.22388277177791072,
+      "n_actividad": 14,
+      "pct_alta_calif_en_actividad": 0.20670222748056472
+    },
+    {
+      "codigo": "C-J",
+      "actividad": "Manufactura",
+      "emp_prov": 0.05477514583307537,
+      "emp_prov_lo": 0.044699449231986474,
+      "emp_prov_hi": 0.06696280433396828,
+      "n_prov": 3788,
+      "emp_pais": 0.1065196243897699,
+      "vab_prov": 0.07916519718279999,
+      "vab_sobre_empleo": 1.4452758815841793,
+      "pct_superior_en_actividad": 0.29632796453088506,
+      "n_actividad": 262,
+      "pct_alta_calif_en_actividad": 0.11766775268280585
+    },
+    {
+      "codigo": "D-E",
+      "actividad": "Electricidad y agua",
+      "emp_prov": 0.0030104630490245875,
+      "emp_prov_lo": 0.0012723433495075267,
+      "emp_prov_hi": 0.007106094816473439,
+      "n_prov": 3788,
+      "emp_pais": 0.006103243036483883,
+      "vab_prov": 0.01447849263462901,
+      "vab_sobre_empleo": 4.809390581731322,
+      "pct_superior_en_actividad": 0.27569551256032254,
+      "n_actividad": 19,
+      "pct_alta_calif_en_actividad": 0.6310347530095359
+    },
+    {
+      "codigo": "F",
+      "actividad": "Construcción",
+      "emp_prov": 0.0447851361410947,
+      "emp_prov_lo": 0.03573418338378741,
+      "emp_prov_hi": 0.05599543925743211,
+      "n_prov": 3788,
+      "emp_pais": 0.06386783617295547,
+      "vab_prov": 0.12822293352860614,
+      "vab_sobre_empleo": 2.8630689683434762,
+      "pct_superior_en_actividad": 0.0567525180710059,
+      "n_actividad": 156,
+      "pct_alta_calif_en_actividad": 0.031737230591261475
+    },
+    {
+      "codigo": "G",
+      "actividad": "Comercio",
+      "emp_prov": 0.10638330121600768,
+      "emp_prov_lo": 0.09227200753227159,
+      "emp_prov_hi": 0.12236174913243796,
+      "n_prov": 3788,
+      "emp_pais": 0.16623564333490323,
+      "vab_prov": 0.0970822544199535,
+      "vab_sobre_empleo": 0.912570425153768,
+      "pct_superior_en_actividad": 0.265902420213816,
+      "n_actividad": 544,
+      "pct_alta_calif_en_actividad": 0.018817161244941743
+    },
+    {
+      "codigo": "I",
+      "actividad": "Alojamiento y comida",
+      "emp_prov": 0.03178612966853919,
+      "emp_prov_lo": 0.024281128449130454,
+      "emp_prov_hi": 0.041512143137926866,
+      "n_prov": 3788,
+      "emp_pais": 0.06616971508872331,
+      "vab_prov": 0.0037508597653034687,
+      "vab_sobre_empleo": 0.11800303479589525,
+      "pct_superior_en_actividad": 0.3117828926011912,
+      "n_actividad": 196,
+      "pct_alta_calif_en_actividad": 0.030215577278473477
+    },
+    {
+      "codigo": "H-J",
+      "actividad": "Transporte, información y comunicación",
+      "emp_prov": 0.0358922510889323,
+      "emp_prov_lo": 0.027866946436301956,
+      "emp_prov_hi": 0.04611909025593297,
+      "n_prov": 3788,
+      "emp_pais": 0.06627186410716852,
+      "vab_prov": 0.10968163934575266,
+      "vab_sobre_empleo": 3.0558584657726855,
+      "pct_superior_en_actividad": 0.19521323352333605,
+      "n_actividad": 184,
+      "pct_alta_calif_en_actividad": 0.022012357440895344
+    },
+    {
+      "codigo": "K",
+      "actividad": "Actividades financieras y de seguros",
+      "emp_prov": 0.006144619595682694,
+      "emp_prov_lo": 0.00333395656518034,
+      "emp_prov_hi": 0.011297927556416388,
+      "n_prov": 3788,
+      "emp_pais": 0.007332528566423907,
+      "vab_prov": 0.029328002329776805,
+      "vab_sobre_empleo": 4.772956547282947,
+      "pct_superior_en_actividad": 0.9048631516974354,
+      "n_actividad": 32,
+      "pct_alta_calif_en_actividad": 0.578414576727978
+    },
+    {
+      "codigo": "L-M-N",
+      "actividad": "Actividades profesionales e inmobiliarias",
+      "emp_prov": 0.020311143856907347,
+      "emp_prov_lo": 0.014485407019146914,
+      "emp_prov_hi": 0.028412325514185766,
+      "n_prov": 3788,
+      "emp_pais": 0.055381187038494414,
+      "vab_prov": 0.04556115597852336,
+      "vab_sobre_empleo": 2.2431605181620076,
+      "pct_superior_en_actividad": 0.5511591058488627,
+      "n_actividad": 123,
+      "pct_alta_calif_en_actividad": 0.4820132235942707
+    },
+    {
+      "codigo": "O",
+      "actividad": "Administración pública",
+      "emp_prov": 0.03697813790673918,
+      "emp_prov_lo": 0.02882066406588194,
+      "emp_prov_hi": 0.04733199526564378,
+      "n_prov": 3788,
+      "emp_pais": 0.029281924495638944,
+      "vab_prov": 0.040616758525147206,
+      "vab_sobre_empleo": 1.0983992386957078,
+      "pct_superior_en_actividad": 0.559149878340986,
+      "n_actividad": 165,
+      "pct_alta_calif_en_actividad": 0.3700910902088046
+    },
+    {
+      "codigo": "P",
+      "actividad": "Enseñanza",
+      "emp_prov": 0.02347639432876867,
+      "emp_prov_lo": 0.0171466275972956,
+      "emp_prov_hi": 0.03206659124538488,
+      "n_prov": 3788,
+      "emp_pais": 0.03569434666676413,
+      "vab_prov": 0.08783593237319741,
+      "vab_sobre_empleo": 3.741457531472823,
+      "pct_superior_en_actividad": 0.9737167115336757,
+      "n_actividad": 179,
+      "pct_alta_calif_en_actividad": 0.9670991443912406
+    },
+    {
+      "codigo": "Q",
+      "actividad": "Salud",
+      "emp_prov": 0.012846842378893176,
+      "emp_prov_lo": 0.008397484031415076,
+      "emp_prov_hi": 0.019607053093744404,
+      "n_prov": 3788,
+      "emp_pais": 0.022326754245857967,
+      "vab_prov": 0.05635555824971073,
+      "vab_sobre_empleo": 4.386724503003209,
+      "pct_superior_en_actividad": 0.8705038540249399,
+      "n_actividad": 106,
+      "pct_alta_calif_en_actividad": 0.8255820189599297
+    },
+    {
+      "codigo": "R-S-T-U",
+      "actividad": "Otros servicios",
+      "emp_prov": 0.024626601472985232,
+      "emp_prov_lo": 0.018122444207331678,
+      "emp_prov_hi": 0.0333857328185292,
+      "n_prov": 3788,
+      "emp_pais": 0.059711840971987645,
+      "vab_prov": 0.015397547634640518,
+      "vab_sobre_empleo": 0.6252404600582522,
+      "pct_superior_en_actividad": 0.24268116707908766,
+      "n_actividad": 125,
+      "pct_alta_calif_en_actividad": 0.04459969848974118
+    }
+  ],
+  "tabla_grupos": [
+    {
+      "codigo": 1,
+      "categoria": "Directores y gerentes",
+      "prov_pct": 0.0072772363153865835,
+      "prov_lo": 0.004144686703577227,
+      "prov_hi": 0.012747058193846826,
+      "prov_n": 3788,
+      "pais_pct": 0.009594139675878405,
+      "pais_lo": 0.008464888337007518,
+      "pais_hi": 0.010872385970417566,
+      "pais_n": 161906
+    },
+    {
+      "codigo": 2,
+      "categoria": "Profesionales científicos e intelectuales",
+      "prov_pct": 0.050272462825133694,
+      "prov_lo": 0.0406442958263019,
+      "prov_hi": 0.0620339505829407,
+      "prov_n": 3788,
+      "pais_pct": 0.07238385238951676,
+      "pais_lo": 0.06925442271922544,
+      "pais_hi": 0.07564320026452562,
+      "pais_n": 161906
+    },
+    {
+      "codigo": 3,
+      "categoria": "Técnicos y profesionales de nivel medio",
+      "prov_pct": 0.02216436302504858,
+      "prov_lo": 0.016039003144600418,
+      "prov_hi": 0.030556376822533718,
+      "prov_n": 3788,
+      "pais_pct": 0.04301745826516923,
+      "pais_lo": 0.04058518196503103,
+      "pais_hi": 0.04558857485873694,
+      "pais_n": 161906
+    },
+    {
+      "codigo": 4,
+      "categoria": "Empleados de oficina",
+      "prov_pct": 0.011429960843611076,
+      "prov_lo": 0.007283804492965372,
+      "prov_hi": 0.017893690659499997,
+      "prov_n": 3788,
+      "pais_pct": 0.028790524288472077,
+      "pais_lo": 0.026799880938214875,
+      "pais_hi": 0.030924330354806347,
+      "pais_n": 161906
+    },
+    {
+      "codigo": 5,
+      "categoria": "Servicios y comerciantes",
+      "prov_pct": 0.12054505081175798,
+      "prov_lo": 0.10556256313848382,
+      "prov_hi": 0.13732751525604403,
+      "prov_n": 3788,
+      "pais_pct": 0.1934788041930026,
+      "pais_lo": 0.18865639429298828,
+      "pais_hi": 0.19839434126721192,
+      "pais_n": 161906
+    },
+    {
+      "codigo": 6,
+      "categoria": "Agropecuarios y pesqueros calificados",
+      "prov_pct": 0.3155853520811571,
+      "prov_lo": 0.29338477502212446,
+      "prov_hi": 0.3386607156812492,
+      "prov_n": 3788,
+      "pais_pct": 0.21820490484242397,
+      "pais_lo": 0.2131569005327809,
+      "pais_hi": 0.2233385240500676,
+      "pais_n": 161906
+    },
+    {
+      "codigo": 7,
+      "categoria": "Oficiales, operarios y artesanos",
+      "prov_pct": 0.0650543262378318,
+      "prov_lo": 0.05403097045693399,
+      "prov_hi": 0.07814088375347798,
+      "prov_n": 3788,
+      "pais_pct": 0.11660184105805851,
+      "pais_lo": 0.11270394916617378,
+      "pais_hi": 0.12061621685912226,
+      "pais_n": 161906
+    },
+    {
+      "codigo": 8,
+      "categoria": "Operadores de maquinaria",
+      "prov_pct": 0.04378670491242289,
+      "prov_lo": 0.03484495575205152,
+      "prov_hi": 0.05489254057513442,
+      "prov_n": 3788,
+      "pais_pct": 0.06684993879562952,
+      "pais_lo": 0.06383667679465889,
+      "pais_hi": 0.06999480031322135,
+      "pais_n": 161906
+    },
+    {
+      "codigo": 9,
+      "categoria": "Ocupaciones elementales",
+      "prov_pct": 0.3501561220414384,
+      "prov_lo": 0.32727749125458083,
+      "prov_hi": 0.3737455499866431,
+      "prov_n": 3788,
+      "pais_pct": 0.24710029400447533,
+      "pais_lo": 0.24182241179105424,
+      "pais_hi": 0.2524550121277659,
+      "pais_n": 161906
+    },
+    {
+      "codigo": 10,
+      "categoria": "Fuerzas Armadas",
+      "prov_pct": 0.013728420906211767,
+      "prov_lo": 0.009098665583292385,
+      "prov_hi": 0.020664846753905067,
+      "prov_n": 3788,
+      "pais_pct": 0.003978242487373567,
+      "pais_lo": 0.0032741011128099924,
+      "pais_hi": 0.004833085037739256,
+      "pais_n": 161906
+    }
+  ],
+  "tabla_instruccion": [
+    {
+      "codigo": 1,
+      "categoria": "Ninguno",
+      "prov_pct": 0.08112956446173605,
+      "prov_lo": 0.0687889343225612,
+      "prov_hi": 0.09545714207819495,
+      "prov_n": 3788,
+      "pais_pct": 0.031708330200039124,
+      "pais_lo": 0.029618650134180687,
+      "pais_hi": 0.03394028649509179,
+      "pais_n": 161906
+    },
+    {
+      "codigo": 2,
+      "categoria": "Alfabetización",
+      "prov_pct": 0.01036928816328955,
+      "prov_lo": 0.0064623164703510455,
+      "prov_hi": 0.016598864712392143,
+      "prov_n": 3788,
+      "pais_pct": 0.003362903246213572,
+      "pais_lo": 0.0027208294020110743,
+      "pais_hi": 0.004155865218394689,
+      "pais_n": 161906
+    },
+    {
+      "codigo": 3,
+      "categoria": "Jardín",
+      "prov_pct": 0.0,
+      "prov_lo": 0.0,
+      "prov_hi": 0.0023717924550233976,
+      "prov_n": 3788,
+      "pais_pct": 0.0,
+      "pais_lo": 0.0,
+      "pais_hi": 0.0001519098441949693,
+      "pais_n": 161906
+    },
+    {
+      "codigo": 4,
+      "categoria": "Primaria",
+      "prov_pct": 0.30940968311826955,
+      "prov_lo": 0.2873451103956082,
+      "prov_hi": 0.33237833719209214,
+      "prov_n": 3788,
+      "pais_pct": 0.2824463411823678,
+      "pais_lo": 0.2769306311308342,
+      "pais_hi": 0.2880281483187314,
+      "pais_n": 161906
+    },
+    {
+      "codigo": 5,
+      "categoria": "Básica",
+      "prov_pct": 0.06386940804002186,
+      "prov_lo": 0.05295058831337774,
+      "prov_hi": 0.07685705026149711,
+      "prov_n": 3788,
+      "pais_pct": 0.055030865722897726,
+      "pais_lo": 0.05228701001608565,
+      "pais_hi": 0.057909911813429006,
+      "pais_n": 161906
+    },
+    {
+      "codigo": 6,
+      "categoria": "Secundaria",
+      "prov_pct": 0.17069727691160802,
+      "prov_lo": 0.15313818682896665,
+      "prov_hi": 0.1898184424223288,
+      "prov_n": 3788,
+      "pais_pct": 0.2556435461272606,
+      "pais_lo": 0.250304023224213,
+      "pais_hi": 0.26105730933197985,
+      "pais_n": 161906
+    },
+    {
+      "codigo": 7,
+      "categoria": "Media/Bachillerato",
+      "prov_pct": 0.18763008604325923,
+      "prov_lo": 0.16934284002649855,
+      "prov_hi": 0.20739908527021775,
+      "prov_n": 3788,
+      "pais_pct": 0.1615705497347851,
+      "pais_lo": 0.15708531116820548,
+      "pais_hi": 0.16615860983148625,
+      "pais_n": 161906
+    },
+    {
+      "codigo": 8,
+      "categoria": "Superior no universitario",
+      "prov_pct": 0.0374084853625549,
+      "prov_lo": 0.029199213835339174,
+      "prov_hi": 0.0478120990181205,
+      "prov_n": 3788,
+      "pais_pct": 0.03698786872595184,
+      "pais_lo": 0.034730987536667535,
+      "pais_hi": 0.039385422116680585,
+      "pais_n": 161906
+    },
+    {
+      "codigo": 9,
+      "categoria": "Superior universitario",
+      "prov_pct": 0.11959630113870744,
+      "prov_lo": 0.10466985570658446,
+      "prov_hi": 0.1363272238164748,
+      "prov_n": 3788,
+      "pais_pct": 0.14778920674618723,
+      "pais_lo": 0.14346829261592964,
+      "pais_hi": 0.1522171294498988,
+      "pais_n": 161906
+    },
+    {
+      "codigo": 10,
+      "categoria": "Posgrado",
+      "prov_pct": 0.01988990676055343,
+      "prov_lo": 0.014134201781050768,
+      "prov_hi": 0.027923054733507893,
+      "prov_n": 3788,
+      "pais_pct": 0.025460388314296964,
+      "pais_lo": 0.02358969212041901,
+      "pais_hi": 0.027475258985125955,
+      "pais_n": 161906
+    }
+  ],
+  "tabla_superior": [
+    {
+      "codigo": "A",
+      "actividad": "Agricultura, ganadería y pesca",
+      "pct_de_los_con_superior_pais": 0.06350339056073656,
+      "pct_de_los_con_superior_prov": 0.1933962084289571,
+      "n_con_superior_pais": 2395.0,
+      "n_con_superior_prov": 148.0
+    },
+    {
+      "codigo": "B",
+      "actividad": "Minas y canteras",
+      "pct_de_los_con_superior_pais": 0.0031526202684044272,
+      "pct_de_los_con_superior_prov": 0.0024096968477491337,
+      "n_con_superior_pais": 265.0,
+      "n_con_superior_prov": 8.0
+    },
+    {
+      "codigo": "C-J",
+      "actividad": "Manufactura",
+      "pct_de_los_con_superior_pais": 0.09717875081241166,
+      "pct_de_los_con_superior_prov": 0.09175745847601016,
+      "n_con_superior_pais": 4123.0,
+      "n_con_superior_prov": 81.0
+    },
+    {
+      "codigo": "D-E",
+      "actividad": "Electricidad y agua",
+      "pct_de_los_con_superior_pais": 0.010054494455271155,
+      "pct_de_los_con_superior_prov": 0.004691894019207988,
+      "n_con_superior_pais": 525.0,
+      "n_con_superior_prov": 12.0
+    },
+    {
+      "codigo": "F",
+      "actividad": "Construcción",
+      "pct_de_los_con_superior_pais": 0.030542871414034875,
+      "pct_de_los_con_superior_prov": 0.01436826171149238,
+      "n_con_superior_pais": 1500.0,
+      "n_con_superior_prov": 24.0
+    },
+    {
+      "codigo": "G",
+      "actividad": "Comercio",
+      "pct_de_los_con_superior_pais": 0.18006338854380236,
+      "pct_de_los_con_superior_prov": 0.15991196085121878,
+      "n_con_superior_pais": 8432.0,
+      "n_con_superior_prov": 171.0
+    },
+    {
+      "codigo": "H-J",
+      "actividad": "Transporte, información y comunicación",
+      "pct_de_los_con_superior_pais": 0.07147742031347566,
+      "pct_de_los_con_superior_prov": 0.03960911582085541,
+      "n_con_superior_pais": 2951.0,
+      "n_con_superior_prov": 43.0
+    },
+    {
+      "codigo": "I",
+      "actividad": "Alojamiento y comida",
+      "pct_de_los_con_superior_pais": 0.052058132001553334,
+      "pct_de_los_con_superior_prov": 0.05602413091039248,
+      "n_con_superior_pais": 2466.0,
+      "n_con_superior_prov": 48.0
+    },
+    {
+      "codigo": "K",
+      "actividad": "Actividades financieras y de seguros",
+      "pct_de_los_con_superior_pais": 0.028463714310178637,
+      "pct_de_los_con_superior_prov": 0.03143135472753859,
+      "n_con_superior_pais": 1407.0,
+      "n_con_superior_prov": 28.0
+    },
+    {
+      "codigo": "L-M-N",
+      "actividad": "Actividades profesionales e inmobiliarias",
+      "pct_de_los_con_superior_pais": 0.10216420162778844,
+      "pct_de_los_con_superior_prov": 0.0632843850797255,
+      "n_con_superior_pais": 5212.0,
+      "n_con_superior_prov": 74.0
+    },
+    {
+      "codigo": "O",
+      "actividad": "Administración pública",
+      "pct_de_los_con_superior_pais": 0.08121095875327113,
+      "pct_de_los_con_superior_prov": 0.1168849157121243,
+      "n_con_superior_pais": 4162.0,
+      "n_con_superior_prov": 100.0
+    },
+    {
+      "codigo": "P",
+      "actividad": "Enseñanza",
+      "pct_de_los_con_superior_pais": 0.1493911915741276,
+      "pct_de_los_con_superior_prov": 0.12922579565822873,
+      "n_con_superior_pais": 7382.0,
+      "n_con_superior_prov": 173.0
+    },
+    {
+      "codigo": "Q",
+      "actividad": "Salud",
+      "pct_de_los_con_superior_pais": 0.08025651348065653,
+      "pct_de_los_con_superior_prov": 0.06321967944129069,
+      "n_con_superior_pais": 4288.0,
+      "n_con_superior_prov": 89.0
+    },
+    {
+      "codigo": "R-S-T-U",
+      "actividad": "Otros servicios",
+      "pct_de_los_con_superior_pais": 0.05048235188428762,
+      "pct_de_los_con_superior_prov": 0.033785142315208704,
+      "n_con_superior_pais": 2453.0,
+      "n_con_superior_prov": 36.0
+    }
+  ],
+  "tabla_categoria_superior": [
+    {
+      "categoria": "Empleado de gobierno",
+      "prov_pct": 0.26131039454559574,
+      "prov_n": 1035,
+      "pais_pct": 0.22908179499098058,
+      "pais_n": 47561
+    },
+    {
+      "categoria": "Empleado privado",
+      "prov_pct": 0.24767460908044528,
+      "prov_n": 1035,
+      "pais_pct": 0.389477088646859,
+      "pais_n": 47561
+    },
+    {
+      "categoria": "Empleado tercerizado",
+      "prov_pct": 0.0,
+      "prov_n": 1035,
+      "pais_pct": 3.7954101040638085e-05,
+      "pais_n": 47561
+    },
+    {
+      "categoria": "Jornalero o peón",
+      "prov_pct": 0.03817852533337237,
+      "prov_n": 1035,
+      "pais_pct": 0.020179268762864598,
+      "pais_n": 47561
+    },
+    {
+      "categoria": "Patrono",
+      "prov_pct": 0.029005444049702633,
+      "prov_n": 1035,
+      "pais_pct": 0.031734855428597296,
+      "pais_n": 47561
+    },
+    {
+      "categoria": "Cuenta propia",
+      "prov_pct": 0.24541744080577127,
+      "prov_n": 1035,
+      "pais_pct": 0.263688741197996,
+      "pais_n": 47561
+    },
+    {
+      "categoria": "No remunerado del hogar",
+      "prov_pct": 0.16677148059241448,
+      "prov_n": 1035,
+      "pais_pct": 0.05570355807176694,
+      "pais_n": 47561
+    },
+    {
+      "categoria": "No remunerado fuera del hogar",
+      "prov_pct": 0.00023120601460669242,
+      "prov_n": 1035,
+      "pais_pct": 0.0007363340761650825,
+      "pais_n": 47561
+    },
+    {
+      "categoria": "Ayudante no remunerado",
+      "prov_pct": 0.000746661438376288,
+      "prov_n": 1035,
+      "pais_pct": 0.00031739633831600597,
+      "pais_n": 47561
+    },
+    {
+      "categoria": "Empleado doméstico",
+      "prov_pct": 0.010664238139715296,
+      "prov_n": 1035,
+      "pais_pct": 0.009043008385413857,
+      "pais_n": 47561
+    }
+  ],
+  "tabla_ingresos": [
+    {
+      "ambito": "Cotopaxi",
+      "grupo": "Con educación superior",
+      "n": 857,
+      "mediana_usd": 599.0,
+      "media_usd": 768.9031634521479
+    },
+    {
+      "ambito": "Cotopaxi",
+      "grupo": "Sin educación superior",
+      "n": 1939,
+      "mediana_usd": 300.0,
+      "media_usd": 389.592558800086
+    },
+    {
+      "ambito": "Cotopaxi",
+      "grupo": "Alta calificación (grupos 1 a 3)",
+      "n": 535,
+      "mediana_usd": 899.0,
+      "media_usd": 957.8225876865213
+    },
+    {
+      "ambito": "Cotopaxi",
+      "grupo": "Todos los ocupados",
+      "n": 2796,
+      "mediana_usd": 350.0,
+      "media_usd": 467.62288658832273
+    },
+    {
+      "ambito": "Ecuador",
+      "grupo": "Con educación superior",
+      "n": 44058,
+      "mediana_usd": 660.0,
+      "media_usd": 847.0823852975327
+    },
+    {
+      "ambito": "Ecuador",
+      "grupo": "Sin educación superior",
+      "n": 97766,
+      "mediana_usd": 350.0,
+      "media_usd": 399.1008249910133
+    },
+    {
+      "ambito": "Ecuador",
+      "grupo": "Alta calificación (grupos 1 a 3)",
+      "n": 29542,
+      "mediana_usd": 819.0,
+      "media_usd": 1007.8756794988961
+    },
+    {
+      "ambito": "Ecuador",
+      "grupo": "Todos los ocupados",
+      "n": 141824,
+      "mediana_usd": 405.0,
+      "media_usd": 498.97277404685457
+    }
+  ],
+  "advertencia": "Intervalos orientativos (Kish, sin estrato ni UPM). Celdas con menos de 30 casos son poco confiables."
+}
