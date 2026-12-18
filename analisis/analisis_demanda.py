@@ -14,6 +14,7 @@ Definiciones (iguales a las de la encuesta):
   - Brecha por función: alta necesidad y la función no la hace nadie ni un
     economista o analista (B_quien = 1).
 """
+import json
 import sys
 from pathlib import Path
 
@@ -253,6 +254,29 @@ def main(ruta_csv, salida="resultados"):
         "- Si la muestra no es probabilística, los intervalos de confianza son solo orientativos.",
     ]
     (out / "resumen.md").write_text("\n".join(lineas), encoding="utf-8")
+
+    def tabla_grupos(t):
+        return [{"grupo": g, "n": int(r["n"]), "p": float(r["proporcion"]),
+                 "lo": float(r["ic95_inf"]), "hi": float(r["ic95_sup"]),
+                 "poco_confiable": bool(r["poco_confiable"])} for g, r in t.iterrows()]
+
+    resumen = {
+        "simulado": bool("simulado" in df.columns and (df["simulado"] == 1).all()),
+        "n": int(len(df)),
+        "ponderado": bool(df["peso"].nunique() > 1),
+        "potencial": {"p": g_pot["proporcion"], "lo": g_pot["ic95_inf"], "hi": g_pot["ic95_sup"]},
+        "efectiva": {"p": g_efe["proporcion"], "lo": g_efe["ic95_inf"], "hi": g_efe["ic95_sup"]},
+        "ya_tiene_economista": float(ya_tiene),
+        "sector_potencial": tabla_grupos(t_sector_pot),
+        "sector_efectiva": tabla_grupos(t_sector_efe),
+        "tamano_potencial": tabla_grupos(t_tam_pot),
+        "tamano_efectiva": tabla_grupos(t_tam_efe),
+        "funciones": t_func.to_dict(orient="records"),
+        "salario": [{"grupo": g, **{k: float(v) for k, v in r.items()}} for g, r in t_sal.iterrows()],
+        "modalidades": [{"modalidad": g, "p": float(r["proporcion"])} for g, r in t_mod.iterrows()],
+        "n_min_grupo": N_MIN_GRUPO,
+    }
+    (out / "resumen.json").write_text(json.dumps(resumen, ensure_ascii=False, indent=2), encoding="utf-8")
     print("\n".join(lineas))
     print(f"\nArchivos escritos en {out.resolve()}")
 

@@ -31,6 +31,7 @@ def generar(n=200, semilla=42):
     sal = rng.choice(C7_OPC[:5], n, p=[.20, .30, .30, .15, .05])
     df["C7"] = np.where(df["C4"] == "No lo incorporaría", "No lo contrataría", sal)
     df["B8_gasto"] = rng.choice(["Nada", "Hasta 500", "501-2 000", "2 001-10 000", "Más de 10 000"], n, p=[.55, .2, .15, .07, .03])
+    df["simulado"] = 1  # marca para que el informe avise que no son datos reales
     df["E3_pasantes"] = rng.choice(["Sí", "Tal vez", "No"], n, p=[.35, .35, .30])
     return df
 
