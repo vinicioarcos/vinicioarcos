@@ -13,3 +13,6 @@
 ## Pendientes
 - Afirmación 7: falta una fuente médica para "la piel más fina del cuerpo". Si no aparece, se corta el verso 5.
 - El orden "bulto -> surco" (verso 4) simplifica: según el estudio la mejilla que baja es la causa principal. Revisar si se quiere reordenar.
+
+## Estado de la voz
+- Voz: Piper es_MX-claude-high, 52.3 s. words.json es PROVISIONAL (proporcional a la longitud de cada palabra); falta alinearlo con whisper (necesita el host cas-server.xethub.hf.co).
