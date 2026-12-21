@@ -15,4 +15,4 @@
 - El orden "bulto -> surco" (verso 4) simplifica: según el estudio la mejilla que baja es la causa principal. Revisar si se quiere reordenar.
 
 ## Estado de la voz
-- Voz: Piper es_MX-claude-high, 52.3 s. words.json es PROVISIONAL (proporcional a la longitud de cada palabra); falta alinearlo con whisper (necesita el host cas-server.xethub.hf.co).
+- Voz: Piper es_MX-claude-high, 52.3 s. words.json alineado con faster-whisper small (138 palabras, texto del guion). Whisper entendió mal 4 palabras (tabique, orbital, cede, y): escuchar esos puntos.
