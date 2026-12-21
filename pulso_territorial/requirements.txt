@@ -1,0 +1,5 @@
+pandas
+numpy
+statsmodels
+duckdb
+anthropic   # opcional: solo para la redacción con IA
