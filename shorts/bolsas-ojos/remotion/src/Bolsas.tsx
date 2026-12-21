@@ -22,7 +22,7 @@ const pop = (t: number, a: number, b: number) => {
 const C = {
   bg: '#f4dcb4', table: '#e9b97c', bone: '#f1e6cf', fat: '#ffcf3f', fatWater: '#8fd3ff',
   skin: '#f6b996', skinDark: '#e8956f', cheek: '#f29a86', eyeW: '#fffdf6', iris: '#3d7fc4',
-  ink: '#3b2a24', septum: '#fff4dc', water: '#52b7ff', salt: '#ffffff', cap: '#e5503c', moon: '#ffe27a',
+  ink: '#3b2a24', septum: '#ffe6b0', water: '#52b7ff', salt: '#ffffff', cap: '#e5503c', moon: '#ffe27a',
 };
 
 /* ---------- camera keyframes: t, camX, camY, camZ, tgtX, tgtY ---------- */
@@ -96,8 +96,8 @@ type S = ReturnType<typeof stateAt>;
 /* ---------- segmented ribbon along y (wall and skin) ---------- */
 const Ribbon: React.FC<{
   x: (y: number) => number; thick: (y: number) => number; y0: number; y1: number;
-  color: string; opacity?: number; depth?: number; seg?: number; roughness?: number;
-}> = ({x, thick, y0, y1, color, opacity = 1, depth = 2.6, seg = 36, roughness = 0.7}) => {
+  color: string; opacity?: number; depth?: number; seg?: number; roughness?: number; glow?: number;
+}> = ({x, thick, y0, y1, color, opacity = 1, depth = 2.6, seg = 36, roughness = 0.7, glow = 0}) => {
   const items = [];
   const dy = (y1 - y0) / seg;
   for (let i = 0; i < seg; i++) {
@@ -106,7 +106,7 @@ const Ribbon: React.FC<{
     items.push(
       <mesh key={i} position={[x(y), y, 0]} rotation={[0, 0, -Math.atan(slope)]} castShadow receiveShadow>
         <boxGeometry args={[Math.max(thick(y), 0.001), dy * 1.12, depth]} />
-        <meshStandardMaterial color={color} transparent={opacity < 1} opacity={opacity} roughness={roughness} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={glow} transparent={opacity < 1} opacity={opacity} roughness={roughness} />
       </mesh>
     );
   }
@@ -122,6 +122,7 @@ const Eye: React.FC<{s: S; t: number}> = ({s, t}) => {
       <mesh castShadow><sphereGeometry args={[0.9, 40, 28]} /><meshStandardMaterial color={C.eyeW} roughness={0.35} /></mesh>
       <mesh position={[0.82, look, 0]} rotation={[0, 0, -Math.PI / 2]}><cylinderGeometry args={[0.42, 0.42, 0.14, 32]} /><meshStandardMaterial color={C.iris} roughness={0.3} /></mesh>
       <mesh position={[0.9, look, 0]} rotation={[0, 0, -Math.PI / 2]}><cylinderGeometry args={[0.2, 0.2, 0.1, 24]} /><meshStandardMaterial color={C.ink} /></mesh>
+      <mesh position={[0.62, 0.05, 0]} scale={[0.7, 1, 1]}><sphereGeometry args={[0.5, 24, 18]} /><meshStandardMaterial color="#ffffff" transparent opacity={0.22} roughness={0.05} /></mesh>
       <mesh position={[0.95, look + 0.15, 0.12]}><sphereGeometry args={[0.07, 12, 12]} /><meshBasicMaterial color="#ffffff" /></mesh>
     </group>
   );
@@ -159,14 +160,14 @@ const Wall: React.FC<{s: S}> = ({s}) => {
   const wy = lerp(2.8, 0, s.wallIn); // slides down from above
   return (
     <group position={[0, wy, 0]} scale={[1, 1, 1]}>
-      <Ribbon x={(y) => 1.15 + bulgeX(y)} thick={thick} y0={-2.0} y1={0.1} color={C.septum} depth={2.3} seg={28} />
+      <Ribbon x={(y) => 1.15 + bulgeX(y)} thick={thick} y0={-2.0} y1={0.1} color={C.septum} depth={2.3} seg={28} glow={0.35} />
     </group>
   );
 };
 
 const Cheek: React.FC<{s: S}> = ({s}) => (
-  <group position={[0.9, -3.75 - s.cheekDrop, 0]}>
-    <mesh castShadow scale={[1, 0.85, 1]}><sphereGeometry args={[1.05, 40, 28]} /><meshStandardMaterial color={C.cheek} roughness={0.6} /></mesh>
+  <group position={[1.0, -3.85 - s.cheekDrop, 0]}>
+    <mesh castShadow scale={[1.25, 0.8, 1.15]}><sphereGeometry args={[1.05, 40, 28]} /><meshStandardMaterial color={C.cheek} roughness={0.6} /></mesh>
   </group>
 );
 
@@ -190,7 +191,7 @@ const Skin: React.FC<{s: S}> = ({s}) => {
   const thick = (y: number) => lerp(0.05, 0.32, 1 - lidY(y)) * s.skin;
   return (
     <group position={[0.18 * (1 - s.skin), 0, 0]}>
-      <Ribbon x={(y) => skinX(s, y) + 0.1} thick={thick} y0={-4.6} y1={2.4} color={C.skin} opacity={0.82} depth={2.7} seg={64} roughness={0.55} />
+      <Ribbon x={(y) => skinX(s, y) + 0.1} thick={thick} y0={-4.6} y1={2.4} color={C.skin} opacity={0.6} depth={2.7} seg={64} roughness={0.55} />
     </group>
   );
 };
@@ -276,7 +277,7 @@ const Moon: React.FC<{t: number}> = ({t}) => {
 
 /* the maquette */
 const Maquette: React.FC<{s: S; t: number}> = ({s, t}) => {
-  const sway = 0.38 + 0.08 * Math.sin(t * 0.5);
+  const sway = -0.5 + 0.08 * Math.sin(t * 0.5);
   const endK = 1 - ramp(t, 48.9, 49.6);
   const sc = Math.max(endK, 0.0001);
   return (
@@ -332,6 +333,22 @@ const Head: React.FC<{t: number}> = ({t}) => {
   );
 };
 
+const Backdrop: React.FC = () => {
+  const tex = useMemo(() => {
+    const c = document.createElement('canvas'); c.width = 4; c.height = 256;
+    const g = c.getContext('2d')!; const gr = g.createLinearGradient(0, 0, 0, 256);
+    gr.addColorStop(0, '#ffeccb'); gr.addColorStop(0.55, '#f6d9a6'); gr.addColorStop(1, '#eab97a');
+    g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
+    const t2 = new THREE.CanvasTexture(c); t2.colorSpace = THREE.SRGBColorSpace; return t2;
+  }, []);
+  return (
+    <mesh position={[0.5, 0, -9]}>
+      <planeGeometry args={[80, 60]} />
+      <meshBasicMaterial map={tex} toneMapped={false} />
+    </mesh>
+  );
+};
+
 const Scene: React.FC<{t: number}> = ({t}) => {
   const s = useMemo(() => stateAt(t), [t]);
   return (
@@ -347,6 +364,7 @@ const Scene: React.FC<{t: number}> = ({t}) => {
         <boxGeometry args={[30, 0.6, 12]} />
         <meshStandardMaterial color={C.table} roughness={0.9} />
       </mesh>
+      <Backdrop />
       <Maquette s={s} t={t} />
       <Head t={t} />
     </>
