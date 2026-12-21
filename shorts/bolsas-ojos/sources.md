@@ -18,5 +18,6 @@
 - Voz: Piper es_MX-claude-high, 52.3 s. words.json alineado con faster-whisper small (138 palabras, texto del guion). Whisper entendió mal 4 palabras (tabique, orbital, cede, y): escuchar esos puntos.
 
 ## Estado del render
-- Composición Remotion en `remotion/` (three.js, 1440x2560, 30 fps, 52.4 s). Audio: voz + música + efectos, generados con `audio/mix.py` (síntesis con numpy, sin grabaciones).
+- Composición Remotion en `remotion/` (three.js, 1440x2560, 30 fps, 51.6 s). Audio: voz + música + efectos, generados con `audio/mix.py` (síntesis con numpy, sin grabaciones).
 - Render con `--concurrency=1`: con varias pestañas en paralelo (swangle, sin GPU) salen fotogramas corruptos.
+- Cierre cambiado a "Alerta, tienes bolsas bajo los ojos": la última frase se sintetizó aparte y se unió a la voz anterior en el segundo 48,64 (words.json de esa frase alineado con Whisper).

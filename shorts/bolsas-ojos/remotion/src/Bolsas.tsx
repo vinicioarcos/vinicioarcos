@@ -40,9 +40,9 @@ const CAM: [number, number, number, number, number, number][] = [
   [36, 1.2, -0.5, 12, 1.0, -0.8],
   [40, 1.0, 0.2, 13, 0.9, -0.2],
   [43, 1.0, -0.8, 12, 1.1, -0.9],
-  [48.5, 0.6, -0.4, 15, 0.6, -0.3],
-  [49.8, 0, 0.2, 21, 0, 0],
-  [52.4, 0, 0.4, 17.5, 0, 0.2],
+  [48.0, 0.6, -0.4, 15, 0.6, -0.3],
+  [49.3, 0, 0.2, 21, 0, 0],
+  [51.6, 0, 0.4, 17.5, 0, 0.2],
 ];
 const camAt = (t: number) => {
   let i = 0;
@@ -50,7 +50,7 @@ const camAt = (t: number) => {
   const a = CAM[i], b = CAM[i + 1];
   const k = sm(clamp((t - a[0]) / (b[0] - a[0])));
   const r = [1, 2, 3, 4, 5].map((j) => lerp(a[j], b[j], k));
-  r[2] *= lerp(1.25, 1, ramp(t, 48.5, 49.8));
+  r[2] *= lerp(1.25, 1, ramp(t, 48.0, 49.3));
   return r;
 };
 const CamRig: React.FC<{t: number}> = ({t}) => {
@@ -84,12 +84,13 @@ const stateAt = (t: number) => {
   const thin = ramp(t, 13.4, 16.2);
   const bulge = ramp(t, 16.9, 19.8) + 0.25 * ramp(t, 41.2, 43.0) + 0.1 * ramp(t, 43.7, 44.6);
   const eyeSink = ramp(t, 22.5, 24.6) * 0.35;
-  const cheekDrop = ramp(t, 25.2, 26.9) * 0.9 + 0.25 * ramp(t, 45.2, 46.3);
+  const cheekIn = t < 25.0 ? 0 : pop(t, 25.0, 25.7);
+  const cheekDrop = ramp(t, 25.8, 27.2) * 0.9 + 0.25 * ramp(t, 45.2, 46.3);
   const groove = ramp(t, 27.4, 28.8);
   const skin = ramp(t, 29.7, 31.2);
   const forehead = ramp(t, 31.8, 33.2) * (1 - ramp(t, 35.0, 35.6));
   const water = ramp(t, 36.3, 37.6) + 0.3 * ramp(t, 41.2, 43.0) * 0 + 0.35 * ramp(t, 47.0, 48.6);
-  return {idle, eyeClose, sockIn, eyeIn, fatIn, strain, wallIn, thin, bulge, eyeSink, cheekDrop, groove, skin, forehead, water};
+  return {cheekIn, idle, eyeClose, sockIn, eyeIn, fatIn, strain, wallIn, thin, bulge, eyeSink, cheekDrop, groove, skin, forehead, water};
 };
 type S = ReturnType<typeof stateAt>;
 
@@ -166,8 +167,8 @@ const Wall: React.FC<{s: S}> = ({s}) => {
   );
 };
 
-const Cheek: React.FC<{s: S}> = ({s}) => (
-  <group position={[1.0, -3.85 - s.cheekDrop, 0]}>
+const Cheek: React.FC<{s: S}> = ({s}) => s.cheekIn <= 0.001 ? null : (
+  <group position={[1.0, -3.3 - s.cheekDrop, 0]} scale={s.cheekIn}>
     <mesh castShadow scale={[1.25, 0.8, 1.15]}><sphereGeometry args={[1.05, 40, 28]} /><meshStandardMaterial color={C.cheek} roughness={0.6} /></mesh>
   </group>
 );
@@ -279,7 +280,7 @@ const Moon: React.FC<{t: number}> = ({t}) => {
 /* the maquette */
 const Maquette: React.FC<{s: S; t: number}> = ({s, t}) => {
   const sway = -0.5 + 0.08 * Math.sin(t * 0.5);
-  const endK = 1 - ramp(t, 48.9, 49.6);
+  const endK = 1 - ramp(t, 48.4, 49.0);
   const sc = Math.max(endK, 0.0001);
   return (
     <group rotation={[0, sway, 0]} scale={sc}>
@@ -301,9 +302,9 @@ const Maquette: React.FC<{s: S; t: number}> = ({s, t}) => {
 
 /* final reveal: a tired cartoon face */
 const Head: React.FC<{t: number}> = ({t}) => {
-  const k = pop(t, 49.0, 50.0);
-  if (t < 48.95) return null;
-  const bag = pop(t, 50.55, 51.2);
+  const k = pop(t, 48.5, 49.4);
+  if (t < 48.45) return null;
+  const bag = pop(t, 49.7, 50.3);
   const breathe = 1 + 0.012 * Math.sin(t * 2.2);
   const blink = (t % 2.6) / 2.6 > 0.94 ? 0.15 : 1;
   const eye = (x: number) => (

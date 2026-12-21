@@ -1,5 +1,5 @@
 import numpy as np, wave, subprocess
-SR=44100; DUR=52.4; N=int(SR*DUR)
+SR=44100; DUR=51.6; N=int(SR*DUR)
 rng=np.random.default_rng(7)
 def tt(d): return np.arange(int(SR*d))/SR
 def env(n,a=0.005,r=0.2,curve=3):
@@ -57,7 +57,7 @@ place(sfx,squish(1.0),14.8,0.4)   # pared se adelgaza
 place(sfx,squish(1.2),17.2,0.8); place(sfx,pop(250,0.3),19.7,0.9)     # bulto
 place(sfx,thump(0.5,55),21.6,0.7) # "el bulto no está solo"
 place(sfx,whoosh(0.8,150,900),22.9,0.5)   # ojo se hunde
-place(sfx,thump(0.5,65),25.8,0.9); place(sfx,whoosh(0.5,200,1200),25.4,0.4)  # mejilla baja
+place(sfx,pop(260,0.25),25.1,0.9); place(sfx,whoosh(0.5,200,1200),25.8,0.4); place(sfx,thump(0.5,65),26.9,0.9)  # mejilla baja
 place(sfx,plink(300,0.6),28.4,0.7)  # surco
 place(sfx,whoosh(0.9,600,3000),29.9,0.5)   # piel cubre
 place(sfx,thump(0.2,200),32.0,0.4); place(sfx,plink(1500,0.3),33.2,0.4)  # frente vs párpado
@@ -70,8 +70,8 @@ place(sfx,pop(500,0.15),41.3,0.7); place(sfx,squish(1.2),41.4,0.5)   # amanece, 
 place(sfx,thump(0.4,70),44.1,0.7)   # cede
 place(sfx,thump(0.4,60),46.0,0.8)   # baja
 place(sfx,plink(600,0.5),47.5,0.5); place(sfx,squish(1.5),47.2,0.4) # almohada de agua
-place(sfx,zip_(0.3),48.8,0.8); place(sfx,pop(320,0.25),49.1,1.0)   # reveal cara
-place(sfx,pop(450,0.2),50.6,0.9); place(sfx,plink(500,0.6),50.6,0.5)   # bolsas
+place(sfx,zip_(0.3),48.2,0.8); place(sfx,pop(320,0.25),48.5,1.0)   # reveal cara
+place(sfx,pop(450,0.2),49.75,0.9); place(sfx,plink(500,0.6),49.75,0.5)   # bolsas
 # ---- music: warm marimba loop in A minor pentatonic-ish, 100 bpm ----
 bpm=100; beat=60/bpm
 A=lambda m: 440*2**((m-69)/12)

@@ -3,7 +3,7 @@
 Language: Español
 Fórmula: C (escalera de evolución, "How you invented X")
 Look: diorama (estilo propio) — a confirmar
-Duración objetivo: ~55 s (~165 palabras a ~3 palabras/s)
+Duración: 51,6 s
 
 ## Guion
 
@@ -15,7 +15,7 @@ Duración objetivo: ~55 s (~165 palabras a ~3 palabras/s)
 6. Y esa grasa puede llenarse de agua. Cena salada, dormir bien planito, poco sueño: el bulto amanece más grande.
 7. Eso no es un defecto del diseño: es un sistema que funciona igual en todos, aunque en los hombres la grasa se sale más seguido.
 8. Una pared que cede, una mejilla que baja y una almohada llena de agua.
-9. Felicidades, tienes bolsas bajo los ojos.
+9. Alerta, tienes bolsas bajo los ojos.
 
 ## Notas de dirección
 - Protagonista en segunda persona ("tú"), un solo antagonista: la grasa que se escapa hacia adelante.
