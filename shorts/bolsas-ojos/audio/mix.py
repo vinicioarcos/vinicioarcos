@@ -50,7 +50,7 @@ place(sfx,pop(380),1.05,0.9)      # cuenca
 place(sfx,pop(300),1.55,0.8)      # ojo
 place(sfx,squish(0.55),1.85,0.6)  # grasa (blob)
 for k in range(5): place(sfx,thump(0.1,120),5.0+k*0.35,0.25)   # la grasa quiere salirse (golpecitos)
-place(sfx,whoosh(0.55,300,2500),7.7,0.7); place(sfx,thump(0.4,80),8.75,0.9)  # pared baja y toca
+place(sfx,whoosh(0.5,300,2500),7.85,0.7); place(sfx,thump(0.4,80),8.45,0.9)  # pared baja y toca
 place(sfx,plink(900),11.1,0.5)    # "tabique orbital"
 for k in range(7): place(sfx,whoosh(0.35,2000,6000),13.05+k*0.4,0.35)  # hojas de calendario
 place(sfx,squish(1.0),14.8,0.4)   # pared se adelgaza

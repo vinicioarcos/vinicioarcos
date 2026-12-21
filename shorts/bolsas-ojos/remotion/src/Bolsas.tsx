@@ -80,7 +80,7 @@ const stateAt = (t: number) => {
   const eyeIn = pop(t, 0.3, 1.2);
   const fatIn = pop(t, 0.7, 1.8);
   const strain = ramp(t, 4.6, 5.4) * (1 - ramp(t, 7.0, 7.5)); // fat leans forward, shaking
-  const wallIn = ramp(t, 7.6, 8.8);
+  const wallIn = ramp(t, 7.85, 8.5);
   const thin = ramp(t, 13.4, 16.2);
   const bulge = ramp(t, 16.9, 19.8) + 0.25 * ramp(t, 41.2, 43.0) + 0.1 * ramp(t, 43.7, 44.6);
   const eyeSink = ramp(t, 22.5, 24.6) * 0.35;
@@ -157,7 +157,8 @@ const Fat: React.FC<{s: S; t: number}> = ({s, t}) => {
 const Wall: React.FC<{s: S}> = ({s}) => {
   const bulgeX = (y: number) => s.bulge * 1.0 * gauss(y, -0.85, 0.65) + s.strain * 0.1 * gauss(y, -0.85, 0.6);
   const thick = (y: number) => lerp(0.3, 0.07, s.thin) * s.wallIn * (0.9 + 0.1 * gauss(y, -0.8, 1.5));
-  const wy = lerp(2.8, 0, s.wallIn); // slides down from above
+  if (s.wallIn <= 0.001) return null; // the wall only exists once the voice says "pared"
+  const wy = lerp(-3.2, 0, s.wallIn); // rises from below the eye
   return (
     <group position={[0, wy, 0]} scale={[1, 1, 1]}>
       <Ribbon x={(y) => 1.15 + bulgeX(y)} thick={thick} y0={-2.0} y1={0.1} color={C.septum} depth={2.3} seg={28} glow={0.35} />
