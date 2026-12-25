@@ -7,7 +7,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 from generar_marca import (AMARILLO, AZUL, AZUL_OSCURO, BLANCO, CHROMIUM, GRIS, NEGRO,
-                           isotipo, logotipo, svg, uri)
+                           logotipo, svg, uri)
 
 SALIDA = Path(__file__).parent / "propuestas"
 
@@ -35,14 +35,17 @@ def monograma(azul, acento, hueco):
 
 
 def arco(azul, acento, hueco):
-    """El logo actual: un arco que forma la A, con tres datos y la cima marcada."""
-    return isotipo(azul, acento)
+    """Un arco que forma la A, con tres datos y la cima marcada."""
+    datos = "".join(f'<circle cx="{x}" cy="84" r="7" fill="{azul}"/>' for x in (40, 60, 80))
+    return (f'<path d="M14 110 C28 -10 92 -10 106 110" fill="none" stroke="{azul}" '
+            f'stroke-width="12" stroke-linecap="round"/>{datos}'
+            f'<circle cx="60" cy="20" r="14" fill="{acento}"/>')
 
 
-CONCEPTOS = [("A_arco", "A · Arco de datos (actual)", arco),
+CONCEPTOS = [("A_arco", "A · Arco de datos", arco),
              ("B_orbitas", "B · Órbitas", orbitas),
              ("C_barras", "C · Arco de barras", barras),
-             ("D_monograma", "D · Monograma", monograma)]
+             ("D_monograma", "D · Monograma (elegido)", monograma)]
 
 
 def horizontal(dibujo, c_arc, c_data, hueco, fondo):

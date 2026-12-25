@@ -49,14 +49,23 @@ def texto_a_path(texto, peso, tam, x, y, color, tracking=0.0):
 
 
 # ---------- Logo ----------
-# Isotipo "arco de datos": un arco que forma la A de ARC; el travesaño son tres datos
-# y el nodo amarillo marca la cima.
-def isotipo(linea, nodo, x=0, y=0, escala=1.0):
-    datos = "".join(f'<circle cx="{px}" cy="84" r="7" fill="{linea}"/>' for px in (40, 60, 80))
-    return (f'<g transform="translate({x},{y}) scale({escala})">'
-            f'<path d="M14 110 C28 -10 92 -10 106 110" fill="none" stroke="{linea}" '
-            f'stroke-width="12" stroke-linecap="round"/>{datos}'
-            f'<circle cx="60" cy="20" r="14" fill="{nodo}"/></g>')
+# Isotipo "monograma": ficha redondeada con una A geométrica y un dato en su interior.
+# En las versiones monocromas la A y el dato se calan (son transparentes).
+def isotipo(ficha, nodo, x=0, y=0, escala=1.0):
+    def letra(color):
+        return (f'<path d="M28 94 L60 26 L92 94" fill="none" stroke="{color}" stroke-width="14" '
+                f'stroke-linecap="round" stroke-linejoin="round"/>')
+
+    def cuadro(relleno, extra=""):
+        return f'<rect x="4" y="4" width="112" height="112" rx="28" fill="{relleno}"{extra}/>'
+
+    if ficha == nodo:
+        cuerpo = (f'<mask id="calado" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">'
+                  f'{cuadro("#fff")}{letra("#000")}<circle cx="60" cy="82" r="10" fill="#000"/></mask>'
+                  + cuadro(ficha, ' mask="url(#calado)"'))
+    else:
+        cuerpo = cuadro(ficha) + letra(NEGRO) + f'<circle cx="60" cy="82" r="10" fill="{nodo}"/>'
+    return f'<g transform="translate({x},{y}) scale({escala})">{cuerpo}</g>'
 
 
 def logotipo(x, y, tam, c_max, c_data):
@@ -72,19 +81,19 @@ def svg(ancho, alto, cuerpo, fondo=None):
 
 
 def horizontal(c_linea, c_nodo, c_max, c_data, fondo=None):
-    marca, w = logotipo(160, 82, 72, c_max, c_data)
-    return svg(160 + w + 24, 128, isotipo(c_linea, c_nodo, 14, 14) + marca, fondo)
+    marca, w = logotipo(150, 89, 72, c_max, c_data)
+    return svg(150 + w + 24, 128, isotipo(c_linea, c_nodo, 14, 4) + marca, fondo)
 
 
 def vertical(c_linea, c_nodo, c_max, c_data, fondo=None):
     _, w = logotipo(0, 0, 72, c_max, c_data)
     ancho = w + 60
     marca, _ = logotipo(30, 278, 72, c_max, c_data)
-    return svg(ancho, 310, isotipo(c_linea, c_nodo, ancho / 2 - 96, 30, 1.5) + marca, fondo)
+    return svg(ancho, 310, isotipo(c_linea, c_nodo, ancho / 2 - 90, 30, 1.5) + marca, fondo)
 
 
 def simbolo(c_linea, c_nodo, fondo=None):
-    return svg(160, 160, isotipo(c_linea, c_nodo, 16, 27), fondo)
+    return svg(160, 160, isotipo(c_linea, c_nodo, 20, 20), fondo)
 
 
 VERSIONES = {  # nombre: (línea, nodo, "ARC", "DATA", fondo)
@@ -170,7 +179,7 @@ def construir_manual(L):
 
     c = caja(100, 260, 1000, 520, GRAFITO, img(L["horizontal_transparente_oscuro"], "width:820px;margin:175px 90px"))
     c += caja(1140, 260, 680, 520, GRAFITO, img(L["vertical_transparente_oscuro"], "width:460px;margin:80px 110px"))
-    c += pos(100, 820, 1700, "<b>El arco de datos.</b> El arco dibuja la «A» de ARC; tres puntos forman su travesaño como una serie de datos, y el nodo amarillo señala la cima. Versión horizontal de uso preferente; vertical para formatos estrechos.", "font-size:27px;line-height:1.5;font-weight:300")
+    c += pos(100, 820, 1700, "<b>El monograma.</b> La «A» de ARC, recortada en una ficha azul, guarda en su interior un punto amarillo: el dato. La ficha funciona también como icono de aplicación y avatar. Versión horizontal de uso preferente; vertical para formatos estrechos.", "font-size:27px;line-height:1.5;font-weight:300")
     p.append(pagina(2, "LOGOTIPO", "Logotipo principal", c))
 
     c = ""

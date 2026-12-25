@@ -25,7 +25,7 @@ Requiere la familia Lato instalada (`LATO_DIR` indica otra carpeta) y Chromium
 - Colores de apoyo (azul oscuro, grafito, gris): no estaban en el encargo.
 - Disponibilidad del nombre y del logo como marca (OEPM / EUIPO): no comprobada.
 
-## Conceptos de logo en estudio
+## Conceptos de logo
 
-`propuestas/comparativa.png` compara el logo actual (A) con tres alternativas (B, C y D).
-Se regenera con `python propuestas.py`. El manual sigue usando el concepto A.
+`propuestas/comparativa.png` recoge los cuatro conceptos estudiados. **El elegido es el D (monograma).**
+Se regenera con `python propuestas.py`.
