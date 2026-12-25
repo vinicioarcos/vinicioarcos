@@ -1,4 +1,4 @@
-"""Genera el kit de marca de ARCDATA, SL: logos, tokens y manual en PDF.
+"""Genera el kit de marca de ARCDATA: logos, tokens y manual en PDF.
 
 Uso:  python generar_marca.py
 Requiere: fonttools, playwright (Chromium) y la familia Lato instalada.
@@ -156,7 +156,7 @@ def pagina(num, seccion, titulo, cuerpo, fondo=NEGRO, tinta=BLANCO):
             + pos(100, 70, 900, f"{num:02d} · {seccion}", f"font-weight:900;letter-spacing:4px;font-size:20px;color:{NARANJA}")
             + pos(100, 108, 1500, titulo, "font-weight:300;font-size:62px")
             + cuerpo
-            + pos(100, 1022, 800, "ARCDATA, SL · Manual de identidad corporativa", f"font-size:17px;color:{GRIS}")
+            + pos(100, 1022, 800, "ARCDATA · Manual de identidad corporativa", f"font-size:17px;color:{GRIS}")
             + "</section>")
 
 
@@ -168,13 +168,13 @@ def construir_manual(L):
                + img(L["simbolo_transparente_oscuro"], "position:absolute;right:-90px;bottom:-60px;width:720px;opacity:.14"))
     p.append(f'<section style="background:{NEGRO};color:{BLANCO}">{portada}</section>')
 
-    bloques = [("Qué hacemos", "Consultoría de datos e Inteligencia Artificial: análisis, modelos predictivos y cuadros de mando."),
+    bloques = [("Qué hacemos", "Consultoría y servicios técnicos de datos en Ecuador."),
                ("Qué prometemos", "Convertir datos en decisiones: rigor técnico explicado en lenguaje de negocio."),
                ("Personalidad", "Tecnológica, precisa, cercana y sobria. Experta sin arrogancia.")]
     c = "".join(pos(100 + i * 590, 320, 520, f'<b style="font-size:34px;color:{NARANJA}">{t}</b><p style="font-size:28px;line-height:1.5;font-weight:300">{d}</p>')
                 for i, (t, d) in enumerate(bloques))
     c += pos(100, 720, 1700, "Datos que trazan el rumbo.", f"font-weight:900;font-size:120px;color:{BLANCO}")
-    c += pos(105, 880, 1200, "Actividad y lema propuestos a partir del nombre. Pendientes de validación por la empresa.", f"font-size:22px;color:{GRIS}")
+    c += pos(105, 880, 1200, "Lema propuesto, pendiente de aprobación.", f"font-size:22px;color:{GRIS}")
     p.append(pagina(1, "LA MARCA", "Esencia", c))
 
     c = caja(100, 260, 1000, 520, GRAFITO, img(L["horizontal_transparente_oscuro"], "width:820px;margin:175px 90px"))
@@ -233,9 +233,9 @@ def construir_manual(L):
         return caja(x, 290, 850, 550, fondo, contenido, f"border:1px solid {GRIS}")
     c = tarjeta(100, img(L["vertical_transparente_oscuro"], "width:520px;margin:105px 165px"), NEGRO)
     c += tarjeta(970, img(L["horizontal_positivo"], "position:absolute;left:55px;top:50px;width:430px")
-                 + f'<div style="position:absolute;left:65px;top:240px;color:{NEGRO};font-size:28px;line-height:1.5"><b style="font-size:42px">Nombre Apellidos</b><br><span style="color:{NARANJA_OSCURO};font-weight:700">Cargo</span><br><br>nombre@su-dominio.com<br>+34 000 000 000<br>www.su-dominio.com · Ciudad</div>'
+                 + f'<div style="position:absolute;left:65px;top:240px;color:{NEGRO};font-size:28px;line-height:1.5"><b style="font-size:36px">Econ. Edwin Vinicio Arcos</b><br><span style="color:{NARANJA_OSCURO};font-weight:700">Consultor en datos</span><br><br>nombre@su-dominio.com<br>+593 00 000 0000<br>www.su-dominio.com · Ecuador</div>'
                  + f'<div style="position:absolute;left:0;bottom:0;width:100%;height:16px;background:{AMARILLO}"></div>', BLANCO)
-    c += pos(100, 865, 1400, "Tarjeta 85 × 55 mm: anverso y reverso. Los datos personales son de ejemplo.", f"font-size:22px;color:{GRIS}")
+    c += pos(100, 865, 1400, "Tarjeta 85 × 55 mm: anverso y reverso. Correo, teléfono y web son de ejemplo.", f"font-size:22px;color:{GRIS}")
     p.append(pagina(8, "APLICACIONES", "Tarjeta de visita", c))
 
     diapo = img(L["horizontal_transparente_oscuro"], "position:absolute;left:40px;top:30px;width:230px")

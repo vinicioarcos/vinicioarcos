@@ -1,4 +1,4 @@
-# Imagen corporativa de ARCDATA, SL
+# Imagen corporativa de ARCDATA (Ecuador)
 
 | Archivo | Uso |
 |---|---|
@@ -21,9 +21,12 @@ Requiere la familia Lato instalada (`LATO_DIR` indica otra carpeta) y Chromium
 
 ## Pendiente de validar
 
-- Actividad de la empresa y lema: propuestos a partir del nombre.
+- Lema y cargo de la tarjeta: propuestos.
+- Correo, teléfono y web de la tarjeta: de ejemplo.
 - Colores de apoyo (naranja oscuro, grafito, gris): no estaban en el encargo.
-- Disponibilidad del nombre y del logo como marca (OEPM / EUIPO): no comprobada.
+- Nombre como marca en Ecuador: pendiente la búsqueda fonética del SENADI.
+  Hay una marca ARCDATA vigente en República Checa (clases 9, 35 y 42).
+- Logo como marca: no comprobado.
 
 ## Conceptos de logo
 
