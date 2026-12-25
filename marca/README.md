@@ -22,7 +22,7 @@ Requiere la familia Lato instalada (`LATO_DIR` indica otra carpeta) y Chromium
 ## Pendiente de validar
 
 - Actividad de la empresa y lema: propuestos a partir del nombre.
-- Colores de apoyo (azul oscuro, grafito, gris): no estaban en el encargo.
+- Colores de apoyo (naranja oscuro, grafito, gris): no estaban en el encargo.
 - Disponibilidad del nombre y del logo como marca (OEPM / EUIPO): no comprobada.
 
 ## Conceptos de logo

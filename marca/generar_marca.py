@@ -15,9 +15,9 @@ RAIZ = Path(__file__).parent
 FUENTES = Path(os.environ.get("LATO_DIR", "/usr/share/fonts/truetype/lato"))
 CHROMIUM = "/opt/pw-browsers/chromium"
 
-NEGRO, BLANCO, AZUL, AMARILLO = "#000000", "#FFFFFF", "#00B0F0", "#FFC000"
+NEGRO, BLANCO, NARANJA, AMARILLO = "#000000", "#FFFFFF", "#FF6A00", "#FFC000"
 # Apoyos propuestos (no estaban en el encargo)
-AZUL_OSCURO, GRAFITO, GRIS = "#006C94", "#14171A", "#8A939B"
+NARANJA_OSCURO, GRAFITO, GRIS = "#B34700", "#14171A", "#8A939B"
 
 
 # ---------- Utilidades ----------
@@ -97,9 +97,9 @@ def simbolo(c_linea, c_nodo, fondo=None):
 
 
 VERSIONES = {  # nombre: (línea, nodo, "ARC", "DATA", fondo)
-    "negativo": (AZUL, AMARILLO, BLANCO, AZUL, NEGRO),
-    "transparente_oscuro": (AZUL, AMARILLO, BLANCO, AZUL, None),
-    "positivo": (AZUL, AMARILLO, NEGRO, AZUL_OSCURO, None),
+    "negativo": (NARANJA, AMARILLO, BLANCO, NARANJA, NEGRO),
+    "transparente_oscuro": (NARANJA, AMARILLO, BLANCO, NARANJA, None),
+    "positivo": (NARANJA, AMARILLO, NEGRO, NARANJA_OSCURO, None),
     "mono_blanco": (BLANCO, BLANCO, BLANCO, BLANCO, None),
     "mono_negro": (NEGRO, NEGRO, NEGRO, NEGRO, None),
 }
@@ -119,8 +119,8 @@ def construir_logos():
 
 
 def construir_tokens():
-    colores = {"negro": NEGRO, "blanco": BLANCO, "azul": AZUL, "amarillo": AMARILLO,
-               "azul-oscuro": AZUL_OSCURO, "grafito": GRAFITO, "gris": GRIS}
+    colores = {"negro": NEGRO, "blanco": BLANCO, "naranja": NARANJA, "amarillo": AMARILLO,
+               "naranja-oscuro": NARANJA_OSCURO, "grafito": GRAFITO, "gris": GRIS}
     css = ":root {\n" + "".join(f"  --arc-{k}: {v};\n" for k, v in colores.items())
     css += "  --arc-fuente: 'Lato', Arial, sans-serif;\n}\n"
     (RAIZ / "tokens.css").write_text(css, encoding="utf-8")
@@ -129,7 +129,7 @@ def construir_tokens():
               f"axes.labelcolor: {BLANCO[1:]}\nxtick.color: {GRIS[1:]}\nytick.color: {GRIS[1:]}\n"
               f"axes.edgecolor: {GRIS[1:]}\ngrid.color: {GRAFITO[1:]}\naxes.grid: True\n"
               "axes.spines.top: False\naxes.spines.right: False\nfont.family: Lato\n"
-              f"axes.prop_cycle: cycler('color', ['{AZUL[1:]}', '{AMARILLO[1:]}', "
+              f"axes.prop_cycle: cycler('color', ['{NARANJA[1:]}', '{AMARILLO[1:]}', "
               f"'{BLANCO[1:]}', '{GRIS[1:]}'])\n")
     (RAIZ / "arcdata.mplstyle").write_text(estilo, encoding="utf-8")
 
@@ -153,7 +153,7 @@ def caja(x, y, w, h, fondo, contenido="", extra=""):
 
 def pagina(num, seccion, titulo, cuerpo, fondo=NEGRO, tinta=BLANCO):
     return (f'<section style="background:{fondo};color:{tinta}">'
-            + pos(100, 70, 900, f"{num:02d} · {seccion}", f"font-weight:900;letter-spacing:4px;font-size:20px;color:{AZUL}")
+            + pos(100, 70, 900, f"{num:02d} · {seccion}", f"font-weight:900;letter-spacing:4px;font-size:20px;color:{NARANJA}")
             + pos(100, 108, 1500, titulo, "font-weight:300;font-size:62px")
             + cuerpo
             + pos(100, 1022, 800, "ARCDATA, SL · Manual de identidad corporativa", f"font-size:17px;color:{GRIS}")
@@ -171,7 +171,7 @@ def construir_manual(L):
     bloques = [("Qué hacemos", "Consultoría de datos e Inteligencia Artificial: análisis, modelos predictivos y cuadros de mando."),
                ("Qué prometemos", "Convertir datos en decisiones: rigor técnico explicado en lenguaje de negocio."),
                ("Personalidad", "Tecnológica, precisa, cercana y sobria. Experta sin arrogancia.")]
-    c = "".join(pos(100 + i * 590, 320, 520, f'<b style="font-size:34px;color:{AZUL}">{t}</b><p style="font-size:28px;line-height:1.5;font-weight:300">{d}</p>')
+    c = "".join(pos(100 + i * 590, 320, 520, f'<b style="font-size:34px;color:{NARANJA}">{t}</b><p style="font-size:28px;line-height:1.5;font-weight:300">{d}</p>')
                 for i, (t, d) in enumerate(bloques))
     c += pos(100, 720, 1700, "Datos que trazan el rumbo.", f"font-weight:900;font-size:120px;color:{BLANCO}")
     c += pos(105, 880, 1200, "Actividad y lema propuestos a partir del nombre. Pendientes de validación por la empresa.", f"font-size:22px;color:{GRIS}")
@@ -179,12 +179,12 @@ def construir_manual(L):
 
     c = caja(100, 260, 1000, 520, GRAFITO, img(L["horizontal_transparente_oscuro"], "width:820px;margin:175px 90px"))
     c += caja(1140, 260, 680, 520, GRAFITO, img(L["vertical_transparente_oscuro"], "width:460px;margin:80px 110px"))
-    c += pos(100, 820, 1700, "<b>El monograma.</b> La «A» de ARC, recortada en una ficha azul, guarda en su interior un punto amarillo: el dato. La ficha funciona también como icono de aplicación y avatar. Versión horizontal de uso preferente; vertical para formatos estrechos.", "font-size:27px;line-height:1.5;font-weight:300")
+    c += pos(100, 820, 1700, "<b>El monograma.</b> La «A» de ARC, recortada en una ficha naranja, guarda en su interior un punto amarillo: el dato. La ficha funciona también como icono de aplicación y avatar. Versión horizontal de uso preferente; vertical para formatos estrechos.", "font-size:27px;line-height:1.5;font-weight:300")
     p.append(pagina(2, "LOGOTIPO", "Logotipo principal", c))
 
     c = ""
     muestras = [("negativo", NEGRO, "Preferente · sobre negro"), ("positivo", BLANCO, "Sobre blanco"),
-                ("mono_blanco", AZUL_OSCURO, "Monocromo blanco"), ("mono_negro", AMARILLO, "Monocromo negro")]
+                ("mono_blanco", NARANJA_OSCURO, "Monocromo blanco"), ("mono_negro", AMARILLO, "Monocromo negro")]
     for i, (v, fondo, rotulo) in enumerate(muestras):
         x, y = 100 + (i % 2) * 870, 240 + (i // 2) * 380
         c += caja(x, y, 850, 310, fondo, img(L[f"horizontal_{v}"], "width:660px;margin:85px 95px"), f"border:1px solid {GRIS}")
@@ -193,63 +193,63 @@ def construir_manual(L):
 
     c = caja(100, 260, 820, 600, GRAFITO, img(L["horizontal_transparente_oscuro"], "position:absolute;left:110px;top:245px;width:600px")
              + f'<div style="position:absolute;left:60px;top:195px;width:700px;height:210px;border:2px dashed {AMARILLO}"></div>')
-    c += pos(980, 260, 840, f'<b style="color:{AZUL}">Área de protección.</b> Margen libre alrededor igual a la mitad de la altura del símbolo.<br><br><b style="color:{AZUL}">Tamaño mínimo.</b> Horizontal: 30 mm / 140 px de ancho. Símbolo solo: 8 mm / 32 px.<br><br><b style="color:{AMARILLO}">No hacer:</b><br>✕ Deformar, inclinar o rotar<br>✕ Cambiar colores o tipografía<br>✕ Añadir sombras, degradados o contornos<br>✕ Poner el azul sobre amarillo<br>✕ Colocarlo sobre fotos sin velo negro', "font-size:28px;line-height:1.6;font-weight:300")
+    c += pos(980, 260, 840, f'<b style="color:{NARANJA}">Área de protección.</b> Margen libre alrededor igual a la mitad de la altura del símbolo.<br><br><b style="color:{NARANJA}">Tamaño mínimo.</b> Horizontal: 30 mm / 140 px de ancho. Símbolo solo: 8 mm / 32 px.<br><br><b style="color:{AMARILLO}">No hacer:</b><br>✕ Deformar, inclinar o rotar<br>✕ Cambiar colores o tipografía<br>✕ Añadir sombras, degradados o contornos<br>✕ Poner el naranja sobre amarillo<br>✕ Colocarlo sobre fotos sin velo negro', "font-size:28px;line-height:1.6;font-weight:300")
     p.append(pagina(4, "LOGOTIPO", "Reglas de uso", c))
 
-    paleta = [("Negro", NEGRO, "Fondo", 100, 420), ("Azul eléctrico", AZUL, "Principal", 540, 420),
+    paleta = [("Negro", NEGRO, "Fondo", 100, 420), ("Naranja", NARANJA, "Principal", 540, 420),
               ("Blanco", BLANCO, "Texto", 980, 420), ("Amarillo", AMARILLO, "Secundario / acento", 1420, 400)]
     c = ""
     for nombre, col, rol, x, w in paleta:
         t = BLANCO if col == NEGRO else NEGRO
         rgb = " · ".join(str(int(col[i:i + 2], 16)) for i in (1, 3, 5))
         c += caja(x, 240, w, 470, col, f'<div style="padding:30px;color:{t};position:absolute;bottom:0"><b style="font-size:38px">{nombre}</b><br><span style="font-size:22px">{rol}<br>{col}<br>RGB {rgb}</span></div>', f"border:1px solid {GRIS}")
-    barra = [(NEGRO, 60), (BLANCO, 22), (AZUL, 13), (AMARILLO, 5)]
+    barra = [(NEGRO, 60), (BLANCO, 22), (NARANJA, 13), (AMARILLO, 5)]
     x = 100
     for col, pct in barra:
         c += caja(x, 750, 17 * pct, 70, col, f'<b style="color:{BLANCO if col == NEGRO else NEGRO};font-size:22px;line-height:70px;padding-left:14px">{pct}%</b>', f"border:1px solid {GRIS}")
         x += 17 * pct
-    c += pos(100, 840, 1720, f"Proporción recomendada. Apoyos propuestos: azul oscuro {AZUL_OSCURO} (texto azul sobre blanco), grafito {GRAFITO} (paneles) y gris {GRIS} (texto secundario).", "font-size:24px;font-weight:300")
+    c += pos(100, 840, 1720, f"Proporción recomendada. Apoyos propuestos: naranja oscuro {NARANJA_OSCURO} (texto naranja sobre blanco), grafito {GRAFITO} (paneles) y gris {GRIS} (texto secundario).", "font-size:24px;font-weight:300")
     p.append(pagina(5, "COLOR", "Paleta corporativa", c))
 
-    pares = [(BLANCO, NEGRO), (AZUL, NEGRO), (AMARILLO, NEGRO), (NEGRO, AZUL), (NEGRO, AMARILLO),
-             (AZUL_OSCURO, BLANCO), (BLANCO, AZUL), (AZUL, BLANCO)]
+    pares = [(BLANCO, NEGRO), (NARANJA, NEGRO), (AMARILLO, NEGRO), (NEGRO, NARANJA), (NEGRO, AMARILLO),
+             (NARANJA_OSCURO, BLANCO), (BLANCO, NARANJA), (NARANJA, BLANCO)]
     c = ""
     for i, (t, f) in enumerate(pares):
         r = contraste(t, f)
         ok = "✓ Texto normal" if r >= 4.5 else ("Solo texto grande" if r >= 3 else "✕ No usar en texto")
         x, y = 100 + (i % 4) * 435, 250 + (i // 4) * 340
         c += caja(x, y, 415, 300, f, f'<div style="color:{t};padding:30px"><b style="font-size:80px">Aa</b><br><span style="font-size:30px">{r:.1f} : 1</span><br><span style="font-size:22px">{ok}</span></div>', f"border:1px solid {GRIS}")
-    c += pos(100, 940, 1700, "Contraste según WCAG 2.1. Regla práctica: sobre azul y amarillo, el texto va en negro.", "font-size:24px")
+    c += pos(100, 940, 1700, "Contraste según WCAG 2.1. Regla práctica: sobre naranja y amarillo, el texto va en negro.", "font-size:24px")
     p.append(pagina(6, "COLOR", "Legibilidad", c))
 
     pesos = [(900, "Black", "Titulares y cifras destacadas"), (700, "Bold", "Subtítulos y botones"),
              (400, "Regular", "Texto corrido"), (300, "Light", "Entradillas y textos grandes"), (100, "Thin", "Decorativo, desde 48 pt")]
     c = "".join(pos(100, 250 + i * 120, 1000, f'<span style="font-weight:{w};font-size:72px">Lato {n}</span>')
                 + pos(760, 280 + i * 120, 500, uso, f"font-size:24px;color:{GRIS}") for i, (w, n, uso) in enumerate(pesos))
-    c += pos(1320, 250, 520, f'<div style="font-weight:900;font-size:200px;color:{AZUL}">Aa</div><div style="font-size:26px;line-height:1.6;font-weight:300">ABCDEFGHIJKLMNÑOPQRSTUVWXYZ<br>abcdefghijklmnñopqrstuvwxyz<br>0123456789 ¿? ¡! € %</div><p style="font-size:22px;color:{AMARILLO}">Si Lato no está disponible: Arial.</p>', "overflow-wrap:anywhere")
+    c += pos(1320, 250, 520, f'<div style="font-weight:900;font-size:200px;color:{NARANJA}">Aa</div><div style="font-size:26px;line-height:1.6;font-weight:300">ABCDEFGHIJKLMNÑOPQRSTUVWXYZ<br>abcdefghijklmnñopqrstuvwxyz<br>0123456789 ¿? ¡! € %</div><p style="font-size:22px;color:{AMARILLO}">Si Lato no está disponible: Arial.</p>', "overflow-wrap:anywhere")
     p.append(pagina(7, "TIPOGRAFÍA", "Lato", c))
 
     def tarjeta(x, contenido, fondo):
         return caja(x, 290, 850, 550, fondo, contenido, f"border:1px solid {GRIS}")
     c = tarjeta(100, img(L["vertical_transparente_oscuro"], "width:520px;margin:105px 165px"), NEGRO)
     c += tarjeta(970, img(L["horizontal_positivo"], "position:absolute;left:55px;top:50px;width:430px")
-                 + f'<div style="position:absolute;left:65px;top:240px;color:{NEGRO};font-size:28px;line-height:1.5"><b style="font-size:42px">Nombre Apellidos</b><br><span style="color:{AZUL_OSCURO};font-weight:700">Cargo</span><br><br>nombre@su-dominio.com<br>+34 000 000 000<br>www.su-dominio.com · Ciudad</div>'
+                 + f'<div style="position:absolute;left:65px;top:240px;color:{NEGRO};font-size:28px;line-height:1.5"><b style="font-size:42px">Nombre Apellidos</b><br><span style="color:{NARANJA_OSCURO};font-weight:700">Cargo</span><br><br>nombre@su-dominio.com<br>+34 000 000 000<br>www.su-dominio.com · Ciudad</div>'
                  + f'<div style="position:absolute;left:0;bottom:0;width:100%;height:16px;background:{AMARILLO}"></div>', BLANCO)
     c += pos(100, 865, 1400, "Tarjeta 85 × 55 mm: anverso y reverso. Los datos personales son de ejemplo.", f"font-size:22px;color:{GRIS}")
     p.append(pagina(8, "APLICACIONES", "Tarjeta de visita", c))
 
     diapo = img(L["horizontal_transparente_oscuro"], "position:absolute;left:40px;top:30px;width:230px")
-    diapo += f'<div style="position:absolute;left:45px;top:170px;font-size:56px;font-weight:900;line-height:1.1">Predicción de<br><span style="color:{AZUL}">demanda</span></div>'
+    diapo += f'<div style="position:absolute;left:45px;top:170px;font-size:56px;font-weight:900;line-height:1.1">Predicción de<br><span style="color:{NARANJA}">demanda</span></div>'
     diapo += f'<div style="position:absolute;left:45px;top:330px;width:90px;height:8px;background:{AMARILLO}"></div>'
     for i, h in enumerate((90, 140, 120, 200, 260)):
-        diapo += f'<div style="position:absolute;left:{480 + i * 68}px;bottom:60px;width:46px;height:{h}px;background:{AMARILLO if i == 4 else AZUL}"></div>'
+        diapo += f'<div style="position:absolute;left:{480 + i * 68}px;bottom:60px;width:46px;height:{h}px;background:{AMARILLO if i == 4 else NARANJA}"></div>'
     c = caja(100, 250, 900, 506, GRAFITO, diapo)
     post = img(L["simbolo_transparente_oscuro"], "position:absolute;left:30px;top:30px;width:110px")
     post += f'<div style="position:absolute;left:45px;top:190px;font-size:130px;font-weight:900;color:{NEGRO}">+38%</div><div style="position:absolute;left:50px;top:350px;font-size:32px;color:{NEGRO};width:420px">precisión en la previsión (cifra de ejemplo)</div>'
-    c += caja(1040, 250, 506, 506, AZUL, post.replace(uri(L["simbolo_transparente_oscuro"]), uri(L["simbolo_mono_negro"])))
+    c += caja(1040, 250, 506, 506, NARANJA, post.replace(uri(L["simbolo_transparente_oscuro"]), uri(L["simbolo_mono_negro"])))
     c += caja(1590, 250, 230, 230, NEGRO, img(L["simbolo_transparente_oscuro"], "width:230px"), f"border:2px solid {GRIS};border-radius:50%")
     c += pos(100, 780, 900, "Presentaciones: fondo negro, una idea por diapositiva, amarillo solo para el dato clave.", "font-size:24px")
-    c += pos(1040, 780, 506, "Redes sociales: bloque azul, cifra grande en Black.", "font-size:24px")
+    c += pos(1040, 780, 506, "Redes sociales: bloque naranja, cifra grande en Black.", "font-size:24px")
     c += pos(1590, 500, 230, "Avatar", "font-size:24px;text-align:center")
     p.append(pagina(9, "APLICACIONES", "Presentaciones y redes", c))
 

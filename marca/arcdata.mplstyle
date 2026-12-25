@@ -11,4 +11,4 @@ axes.grid: True
 axes.spines.top: False
 axes.spines.right: False
 font.family: Lato
-axes.prop_cycle: cycler('color', ['00B0F0', 'FFC000', 'FFFFFF', '8A939B'])
+axes.prop_cycle: cycler('color', ['FF6A00', 'FFC000', 'FFFFFF', '8A939B'])
