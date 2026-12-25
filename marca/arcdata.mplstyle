@@ -1,0 +1,14 @@
+figure.facecolor: 000000
+axes.facecolor: 000000
+savefig.facecolor: 000000
+text.color: FFFFFF
+axes.labelcolor: FFFFFF
+xtick.color: 8A939B
+ytick.color: 8A939B
+axes.edgecolor: 8A939B
+grid.color: 14171A
+axes.grid: True
+axes.spines.top: False
+axes.spines.right: False
+font.family: Lato
+axes.prop_cycle: cycler('color', ['00B0F0', 'FFC000', 'FFFFFF', '8A939B'])
