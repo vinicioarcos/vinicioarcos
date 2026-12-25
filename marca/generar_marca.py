@@ -115,6 +115,9 @@ def construir_logos():
         logos[f"simbolo_{nombre}"] = simbolo(l, n, f)
     for nombre, codigo in logos.items():
         (carpeta / f"{nombre}.svg").write_text(codigo, encoding="utf-8")
+    # Icono de pestaña para la web: el símbolo sin márgenes
+    icono = svg(120, 120, isotipo(NARANJA, AMARILLO))
+    (carpeta / "favicon.svg").write_text(icono, encoding="utf-8")
     return logos
 
 
@@ -164,17 +167,17 @@ def construir_manual(L):
     p = []
     portada = (img(L["horizontal_transparente_oscuro"], "position:absolute;left:100px;top:360px;width:1100px")
                + pos(108, 665, 1200, "Manual de identidad corporativa", "font-weight:300;font-size:46px")
-               + pos(108, 735, 1200, "DATOS · INTELIGENCIA ARTIFICIAL · TECNOLOGÍA", f"font-weight:900;letter-spacing:8px;font-size:24px;color:{AMARILLO}")
+               + pos(108, 735, 1200, "ECONOMÍA · DATOS · SOFTWARE", f"font-weight:900;letter-spacing:8px;font-size:24px;color:{AMARILLO}")
                + img(L["simbolo_transparente_oscuro"], "position:absolute;right:-90px;bottom:-60px;width:720px;opacity:.14"))
     p.append(f'<section style="background:{NEGRO};color:{BLANCO}">{portada}</section>')
 
-    bloques = [("Qué hacemos", "Consultoría y servicios técnicos de datos en Ecuador."),
-               ("Qué prometemos", "Convertir datos en decisiones: rigor técnico explicado en lenguaje de negocio."),
+    bloques = [("Qué hacemos", "Investigación económica, econometría, ciencia de datos y desarrollo de aplicaciones."),
+               ("Qué prometemos", "Convertir problemas complejos en evidencia, decisiones y productos digitales."),
                ("Personalidad", "Tecnológica, precisa, cercana y sobria. Experta sin arrogancia.")]
     c = "".join(pos(100 + i * 590, 320, 520, f'<b style="font-size:34px;color:{NARANJA}">{t}</b><p style="font-size:28px;line-height:1.5;font-weight:300">{d}</p>')
                 for i, (t, d) in enumerate(bloques))
-    c += pos(100, 720, 1700, "Datos que trazan el rumbo.", f"font-weight:900;font-size:120px;color:{BLANCO}")
-    c += pos(105, 880, 1200, "Lema propuesto, pendiente de aprobación.", f"font-size:22px;color:{GRIS}")
+    c += pos(100, 720, 1700, "Evidencia que se usa.", f"font-weight:900;font-size:120px;color:{BLANCO}")
+    c += pos(105, 880, 1200, "Lema propuesto, a partir del principio de utilidad publicado en www.arcdata.app.", f"font-size:22px;color:{GRIS}")
     p.append(pagina(1, "LA MARCA", "Esencia", c))
 
     c = caja(100, 260, 1000, 520, GRAFITO, img(L["horizontal_transparente_oscuro"], "width:820px;margin:175px 90px"))
@@ -233,9 +236,9 @@ def construir_manual(L):
         return caja(x, 290, 850, 550, fondo, contenido, f"border:1px solid {GRIS}")
     c = tarjeta(100, img(L["vertical_transparente_oscuro"], "width:520px;margin:105px 165px"), NEGRO)
     c += tarjeta(970, img(L["horizontal_positivo"], "position:absolute;left:55px;top:50px;width:430px")
-                 + f'<div style="position:absolute;left:65px;top:240px;color:{NEGRO};font-size:28px;line-height:1.5"><b style="font-size:36px">Econ. Edwin Vinicio Arcos</b><br><span style="color:{NARANJA_OSCURO};font-weight:700">Consultor en datos</span><br><br>nombre@su-dominio.com<br>+593 00 000 0000<br>www.su-dominio.com · Ecuador</div>'
+                 + f'<div style="position:absolute;left:65px;top:240px;color:{NEGRO};font-size:28px;line-height:1.5"><b style="font-size:36px">Econ. Edwin Vinicio Arcos</b><br><span style="color:{NARANJA_OSCURO};font-weight:700">Economista · Científico de datos</span><br><br>contacto@arcdataconsulting.com<br>+593 99 253 5336<br>www.arcdata.app · Ecuador</div>'
                  + f'<div style="position:absolute;left:0;bottom:0;width:100%;height:16px;background:{AMARILLO}"></div>', BLANCO)
-    c += pos(100, 865, 1400, "Tarjeta 85 × 55 mm: anverso y reverso. Correo, teléfono y web son de ejemplo.", f"font-size:22px;color:{GRIS}")
+    c += pos(100, 865, 1400, "Tarjeta 85 × 55 mm: anverso y reverso. Datos de contacto publicados en www.arcdata.app.", f"font-size:22px;color:{GRIS}")
     p.append(pagina(8, "APLICACIONES", "Tarjeta de visita", c))
 
     diapo = img(L["horizontal_transparente_oscuro"], "position:absolute;left:40px;top:30px;width:230px")

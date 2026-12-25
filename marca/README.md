@@ -21,8 +21,9 @@ Requiere la familia Lato instalada (`LATO_DIR` indica otra carpeta) y Chromium
 
 ## Pendiente de validar
 
-- Lema y cargo de la tarjeta: propuestos.
-- Correo, teléfono y web de la tarjeta: de ejemplo.
+- Lema «Evidencia que se usa»: propuesto.
+- La web www.arcdata.app usa otros colores y logotipo: falta unificar.
+  `logos/favicon.svg` sirve como icono de pestaña.
 - Colores de apoyo (naranja oscuro, grafito, gris): no estaban en el encargo.
 - Nombre como marca en Ecuador: pendiente la búsqueda fonética del SENADI.
   Hay una marca ARCDATA vigente en República Checa (clases 9, 35 y 42).
