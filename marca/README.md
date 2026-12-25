@@ -24,3 +24,8 @@ Requiere la familia Lato instalada (`LATO_DIR` indica otra carpeta) y Chromium
 - Actividad de la empresa y lema: propuestos a partir del nombre.
 - Colores de apoyo (azul oscuro, grafito, gris): no estaban en el encargo.
 - Disponibilidad del nombre y del logo como marca (OEPM / EUIPO): no comprobada.
+
+## Conceptos de logo en estudio
+
+`propuestas/comparativa.png` compara el logo actual (A) con tres alternativas (B, C y D).
+Se regenera con `python propuestas.py`. El manual sigue usando el concepto A.
