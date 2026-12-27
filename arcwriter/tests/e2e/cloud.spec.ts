@@ -1,0 +1,32 @@
+import { expect, test } from "@playwright/test";
+
+test("cuenta, escritura persistente en Supabase y cierre de sesión", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  const email = `e2e-${Date.now()}@example.com`;
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Crear una cuenta nueva" }).click();
+  await page.getByLabel("Correo").fill(email);
+  await page.getByLabel("Contraseña").fill("clave-de-prueba-123");
+  await page.getByRole("button", { name: "Crear cuenta", exact: true }).click();
+  await page.getByRole("button", { name: "Crear el libro de demostración" }).click();
+
+  const editor = page.getByRole("textbox", { name: "Texto del documento" });
+  await editor.locator("p").first().click();
+  await page.keyboard.press("End");
+  await page.keyboard.type(" Frase guardada en la nube.");
+  await expect(page.locator(".save-state")).toHaveText("Guardado");
+  await page.reload();
+  await expect(editor).toContainText("Frase guardada en la nube.");
+
+  await page.getByRole("link", { name: "ARCWriter Studio" }).click();
+  await page.getByRole("button", { name: "Cerrar sesión" }).click();
+  await expect(page.getByLabel("Correo")).toBeVisible();
+  await page.getByLabel("Correo").fill(email);
+  await page.getByLabel("Contraseña").fill("clave-de-prueba-123");
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page.getByRole("link", { name: /Econometría Aplicada/ })).toBeVisible();
+  expect(errors).toEqual([]);
+});

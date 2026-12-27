@@ -1,0 +1,89 @@
+# ARCWriter Studio
+
+Entorno de escritura académica y editorial. **Estado: Fase 1 de 6.** Lo que está y lo que falta se detalla en [ROADMAP.md](ROADMAP.md).
+
+## Qué hace hoy
+
+- Proyectos con metadatos editoriales (14 tipos, autores con ORCID, ISBN, DOI, metas).
+- Árbol del manuscrito: crear, renombrar, duplicar, anidar, arrastrar, papelera y restauración.
+- Editor por bloques: títulos, listas, tablas, enlaces, imágenes, código, ecuaciones KaTeX, 13 bloques académicos y menú `/`.
+- Autoguardado con borrador de recuperación y detección de conflictos.
+- Métricas, búsqueda en el texto (Ctrl+K), temas claro, sepia y oscuro.
+- Copia de seguridad del proyecto en JSON e importación.
+- Libro de demostración de econometría con datos sintéticos.
+
+## Instalación
+
+Requiere Node 20.19 o superior.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Abre <http://localhost:3000>. Sin configuración funciona en **modo local**: sin cuentas y con los datos solo en ese navegador.
+
+## Con Supabase (cuentas y base de datos)
+
+Local (requiere Docker):
+
+```bash
+npx supabase start
+```
+
+Copia `.env.example` a `.env.local` y pon la URL y la clave anónima que muestra `npx supabase status`.
+
+En un proyecto alojado en supabase.com:
+
+```bash
+npx supabase link
+```
+
+```bash
+npx supabase db push
+```
+
+## Despliegue en Vercel
+
+1. Importa el repositorio en Vercel y elige `arcwriter` como **Root Directory**.
+2. Añade `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` antes de compilar (la CSP se genera con ellas).
+3. En Supabase, Authentication, pon la URL de producción como *Site URL* y activa la confirmación por correo.
+
+Este procedimiento **no se ha probado todavía**: no se ha desplegado la aplicación.
+
+## Pruebas
+
+```bash
+npm run lint
+```
+
+```bash
+npm run typecheck
+```
+
+```bash
+npm test
+```
+
+```bash
+npm run test:e2e
+```
+
+Las pruebas contra Supabase necesitan el stack local:
+
+```bash
+SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_ANON_KEY=<clave> npm run test:integration
+```
+
+```bash
+E2E_SUPABASE=1 NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=<clave> npm run test:e2e
+```
+
+Sin esas variables, las pruebas de integración se **omiten** (no cuentan como aprobadas).
+
+## Demostración
+
+`src/demo/datos.json` se regenera con `python scripts/generar_demo.py` (requiere numpy y matplotlib).
