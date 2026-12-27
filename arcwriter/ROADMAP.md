@@ -29,7 +29,7 @@
 | Funcionalidad | Estado |
 |---|---|
 | Importar BibTeX, RIS, CSL JSON; duplicados | Verificado |
-| Búsqueda e importación por DOI, título o autor (Crossref) | Verificado **solo con respuesta simulada**: falta probar contra el servicio real |
+| Búsqueda e importación por DOI, título o autor (Crossref) | Verificado contra el servicio real (diciembre de 2026) y con respuesta simulada |
 | Citas con página, bibliografía, seis estilos CSL | Verificado (seis estilos en unitarias; APA e IEEE en navegador) |
 | Alta manual, edición, etiquetas, notas, papelera, exportar | Implementado (exportar BibTeX verificado) |
 | Versiones: automáticas, instantáneas, comparar, restaurar | Verificado |

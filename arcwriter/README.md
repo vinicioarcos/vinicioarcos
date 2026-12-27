@@ -76,6 +76,12 @@ npm test
 npm run test:e2e
 ```
 
+La prueba contra Crossref consulta el servicio real y por eso es opcional:
+
+```bash
+CROSSREF_LIVE=1 npx vitest run tests/integration/crossref.test.ts
+```
+
 Las pruebas contra Supabase necesitan el stack local:
 
 ```bash
