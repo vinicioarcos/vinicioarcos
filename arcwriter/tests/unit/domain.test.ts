@@ -147,7 +147,7 @@ describe("editor y demostración", () => {
     for (const node of nodes) expect(() => schema.nodeFromJSON(node.content).check()).not.toThrow();
   });
   it("filtra comandos ignorando tildes", () => {
-    const commands = editorCommands({ math: () => {}, image: () => {} });
+    const commands = editorCommands({ math: () => {}, image: () => {}, cite: () => {} });
     expect(filterCommands(commands, "definicion").map((c) => c.title)).toContain("Definición");
   });
 });

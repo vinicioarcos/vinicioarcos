@@ -10,6 +10,7 @@ export interface EditorCommand {
 export interface Prompts {
   math(kind: "inline" | "block"): void;
   image(): void;
+  cite(): void;
 }
 
 export function editorCommands(prompts: Prompts): EditorCommand[] {
@@ -38,6 +39,8 @@ export function editorCommands(prompts: Prompts): EditorCommand[] {
     { title: "Ecuación en bloque", keywords: "latex formula math", run: (e, r) => { chain(e, r).run(); prompts.math("block"); } },
     { title: "Ecuación en línea", keywords: "latex formula math", run: (e, r) => { chain(e, r).run(); prompts.math("inline"); } },
     { title: "Imagen o figura", keywords: "foto grafico", run: (e, r) => { chain(e, r).run(); prompts.image(); } },
+    { title: "Cita bibliográfica", keywords: "referencia citar", run: (e, r) => { chain(e, r).run(); prompts.cite(); } },
+    basic("Bibliografía", "referencias lista", (c) => c.insertContent({ type: "bibliography" })),
     ...Object.entries(ACADEMIC_BLOCKS).map(([variant, title]) =>
       basic(title, "bloque academico", (c) => c.setAcademicBlock(variant as AcademicVariant))),
   ];

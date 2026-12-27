@@ -21,7 +21,7 @@ export function makeNode(
   const content = extra.content ?? emptyDoc();
   return {
     id: newId(), projectId, parentId: null, kind, title, position, status: "pendiente", synopsis: "",
-    notes: "", targetWords: 0, includeInCompile: true, revision: 1, createdAt: now, updatedAt: now,
+    notes: "", assignee: "", startDate: "", dueDate: "", targetWords: 0, includeInCompile: true, revision: 1, createdAt: now, updatedAt: now,
     deletedAt: null, ...extra, content, wordCount: countWords(content),
   };
 }

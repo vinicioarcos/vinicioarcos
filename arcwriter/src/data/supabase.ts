@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { DocNode, NodePatch, Project } from "@/domain/types";
+import type { DocNode, DocVersion, NodePatch, Project, Reference } from "@/domain/types";
 import type { Repository } from "./repository";
 
 type Row = Record<string, unknown>;
@@ -23,7 +23,33 @@ export function supabaseRepository(client: SupabaseClient): Repository {
     return fromRow<Project>(row);
   };
 
+  async function all<T>(table: string, column: string, value: string): Promise<T[]> {
+    const out: T[] = [];
+    for (let from = 0; ; from += 1000) {
+      const rows = check<Row[] | null>(
+        await client.from(table).select("*").eq(column, value).order("id").range(from, from + 999),
+      )!;
+      out.push(...rows.map((r) => {
+        delete r.created_by;
+        return fromRow<T>(r);
+      }));
+      if (rows.length < 1000) return out;
+    }
+  }
+
   const repo: Repository = {
+    listReferences: (projectId) => all<Reference>("bibliography_references", "project_id", projectId),
+    async putReferences(refs) {
+      if (refs.length) check(await client.from("bibliography_references").upsert(refs.map(toRow)));
+    },
+    async listVersions(nodeId) {
+      const list = await all<DocVersion>("document_versions", "node_id", nodeId);
+      return list.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    },
+    listProjectVersions: (projectId) => all<DocVersion>("document_versions", "project_id", projectId),
+    async addVersions(versions) {
+      if (versions.length) check(await client.from("document_versions").insert(versions.map(toRow)));
+    },
     async listProjects() {
       return check<Row[] | null>(await projects().select("*"))!.map(toProject);
     },
@@ -45,16 +71,7 @@ export function supabaseRepository(client: SupabaseClient): Repository {
       const rows = check<Row[] | null>(await projects().update(toRow(patch)).eq("id", id).select("id"));
       if (!rows?.length) throw new Error("No tienes permiso para modificar este proyecto.");
     },
-    async listNodes(projectId) {
-      const out: DocNode[] = [];
-      for (let from = 0; ; from += 1000) {
-        const rows = check<Row[] | null>(
-          await nodes().select("*").eq("project_id", projectId).order("id").range(from, from + 999),
-        )!;
-        out.push(...rows.map((r) => fromRow<DocNode>(r)));
-        if (rows.length < 1000) return out;
-      }
-    },
+    listNodes: (projectId) => all<DocNode>("document_nodes", "project_id", projectId),
     async insertNodes(list) {
       if (list.length) check(await nodes().insert(list.map(toRow)));
     },

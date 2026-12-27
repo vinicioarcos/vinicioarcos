@@ -1,5 +1,6 @@
 import type { JSONContent } from "@tiptap/core";
 import { makeNode, makeProject } from "@/domain/factory";
+import { makeReference } from "@/domain/references";
 import type { DocNode, NodeKind, NodeStatus } from "@/domain/types";
 import datos from "./datos.json";
 
@@ -73,24 +74,42 @@ const chapters: Chapter[] = [
     block("actividad", p("Reproduce la Tabla 1 y documenta la versión de cada biblioteca utilizada.")),
   ] },
   { title: "Referencias bibliográficas", synopsis: "Obras de consulta.", status: "borrador", kind: "references", body: [
-    block("advertencia", p("Lista escrita a mano. Contrasta cada referencia con su fuente antes de publicar: la verificación automática todavía no está implementada.")),
-    p("Angrist, J. D., & Pischke, J.-S. (2009). Mostly harmless econometrics. Princeton University Press."),
-    p("Greene, W. H. (2018). Econometric analysis (8.ª ed.). Pearson."),
-    p("Hamilton, J. D. (1994). Time series analysis. Princeton University Press."),
-    p("Stock, J. H., & Watson, M. W. (2019). Introduction to econometrics (4.ª ed.). Pearson."),
-    p("Wooldridge, J. M. (2020). Introductory econometrics: A modern approach (7.ª ed.). Cengage."),
+    block("advertencia", p("Las referencias de este libro de demostración se escribieron a mano. Contrástalas con su fuente antes de citarlas.")),
+    { type: "bibliography" },
   ] },
 ];
+
+const book = (key: string, family: string[], title: string, year: number, publisher: string, edition?: string) => ({
+  key,
+  csl: {
+    type: "book", title, publisher, ...(edition ? { edition } : {}), issued: { "date-parts": [[year]] },
+    author: family.map((f) => { const [name, given] = f.split(", "); return { family: name!, given: given! }; }),
+  },
+});
+const BOOKS = [
+  book("angrist", ["Angrist, Joshua D.", "Pischke, Jörn-Steffen"], "Mostly harmless econometrics", 2009, "Princeton University Press"),
+  book("greene", ["Greene, William H."], "Econometric analysis", 2018, "Pearson", "8"),
+  book("hamilton", ["Hamilton, James D."], "Time series analysis", 1994, "Princeton University Press"),
+  book("stock", ["Stock, James H.", "Watson, Mark W."], "Introduction to econometrics", 2019, "Pearson", "4"),
+  book("wooldridge", ["Wooldridge, Jeffrey M."], "Introductory econometrics: A modern approach", 2020, "Cengage", "7"),
+];
+/** Qué obra se cita al final de cada capítulo (índice del capítulo → claves). */
+const CITED: Record<number, string[]> = { 0: ["wooldridge", "stock"], 2: ["wooldridge"], 7: ["hamilton"], 9: ["angrist"], 8: ["greene"] };
 
 export function demoProject() {
   const project = makeProject("Econometría Aplicada con Python: teoría, métodos y aplicaciones", {
     type: "Libro de texto", discipline: "Economía", audience: "Estudiantes de grado y posgrado",
     targetWords: 30000, objectives: "Enseñar a estimar e interpretar modelos econométricos de forma reproducible.",
   });
+  const references = BOOKS.map((b) => makeReference(project.id, b.csl, "manual", ["demostración"]));
+  const cite = (i: number): JSONContent[] => CITED[i] ? [p("Lectura recomendada ", {
+    type: "citation",
+    attrs: { cid: `demo-${project.id}-${i}`, items: CITED[i]!.map((key) => ({ id: references[BOOKS.findIndex((b) => b.key === key)]!.id })) },
+  }, ".")] : [];
   const nodes: DocNode[] = chapters.map((c, i) =>
     makeNode(project.id, c.kind ?? "chapter", c.title, i + 1, {
       synopsis: c.synopsis, status: c.status, targetWords: c.kind === "references" ? 500 : 2500,
-      content: { type: "doc", content: [{ type: "heading", attrs: { level: 1 }, content: [t(c.title)] }, ...c.body] },
+      content: { type: "doc", content: [{ type: "heading", attrs: { level: 1 }, content: [t(c.title)] }, ...c.body, ...cite(i)] },
     }));
-  return { project, nodes };
+  return { project, nodes, references };
 }

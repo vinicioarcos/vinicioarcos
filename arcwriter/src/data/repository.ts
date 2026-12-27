@@ -1,5 +1,5 @@
 import type { JSONContent } from "@tiptap/core";
-import type { DocNode, NodePatch, Project, WritingDay } from "@/domain/types";
+import type { DocNode, DocVersion, NodePatch, Project, Reference, WritingDay } from "@/domain/types";
 
 export type SaveResult = { ok: true; revision: number } | { ok: false; current: DocNode };
 
@@ -13,6 +13,13 @@ export interface Repository {
   updateNodes(patches: { id: string; patch: NodePatch }[]): Promise<void>;
   /** Solo guarda si nadie cambió el contenido desde `expectedRevision`. */
   saveContent(id: string, content: JSONContent, wordCount: number, expectedRevision: number): Promise<SaveResult>;
+  listReferences(projectId: string): Promise<Reference[]>;
+  /** Inserta o actualiza. */
+  putReferences(refs: Reference[]): Promise<void>;
+  /** Más recientes primero. */
+  listVersions(nodeId: string): Promise<DocVersion[]>;
+  listProjectVersions(projectId: string): Promise<DocVersion[]>;
+  addVersions(versions: DocVersion[]): Promise<void>;
   addWriting(projectId: string, day: string, words: number, seconds: number): Promise<void>;
   listWriting(projectId: string): Promise<WritingDay[]>;
 }

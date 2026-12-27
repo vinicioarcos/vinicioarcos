@@ -23,7 +23,13 @@ Navegador
 | Componentes propios sobre Radix, sin la CLI de shadcn/ui | La red de desarrollo no llega a su registro. |
 | Barras y calendario en CSS, sin ECharts | Bastan para estas métricas. ECharts entra en la fase 4. |
 
+## Citas y versiones
+- Una cita es un nodo del documento con los identificadores de las referencias. No hay tabla `citations`: el texto es la única fuente de verdad sobre qué se cita y dónde.
+- Las etiquetas y la bibliografía se calculan al vuelo sobre todo el manuscrito en orden de lectura (`src/citation/engine.ts`) con los CSL de `public/csl`.
+- Antes del primer cambio de un texto, y como mucho cada 10 minutos, se guarda una versión automática. Restaurar guarda antes el texto actual.
+
 ## Límites conocidos
+- Cada versión guarda el contenido completo, imágenes incluidas; no hay poda. Vigila el tamaño de la base de datos y de las copias (importación limitada a 20 MB).
 - Sin transacciones entre peticiones en modo Supabase: un movimiento que renumere varios hermanos puede quedar a medias si falla la red (no afecta al texto).
 - `addWriting` suma leyendo y escribiendo; dos pestañas simultáneas pueden perder minutos de estadística.
 - El proyecto se carga entero en memoria; pendiente medir con manuscritos muy grandes.

@@ -1,6 +1,6 @@
 # ARCWriter Studio
 
-Entorno de escritura académica y editorial. **Estado: Fase 1 de 6.** Lo que está y lo que falta se detalla en [ROADMAP.md](ROADMAP.md).
+Entorno de escritura académica y editorial. **Estado: fases 1 y 2 de 6, ambas con pendientes.** Lo que está y lo que falta se detalla en [ROADMAP.md](ROADMAP.md).
 
 ## Qué hace hoy
 
@@ -10,6 +10,10 @@ Entorno de escritura académica y editorial. **Estado: Fase 1 de 6.** Lo que est
 - Autoguardado con borrador de recuperación y detección de conflictos.
 - Métricas, búsqueda en el texto (Ctrl+K), temas claro, sepia y oscuro.
 - Copia de seguridad del proyecto en JSON e importación.
+- Referencias: importar BibTeX, RIS y CSL JSON, buscar en Crossref, duplicados, citadas y sin citar.
+- Citas en el texto y bibliografía en APA 7, Chicago, Harvard, Vancouver, IEEE y MLA (citeproc-js).
+- Versiones: automáticas, instantáneas, comparación y restauración.
+- Planificación: corcho, esquema, kanban y cronograma.
 - Libro de demostración de econometría con datos sintéticos.
 
 ## Instalación
@@ -87,3 +91,8 @@ Sin esas variables, las pruebas de integración se **omiten** (no cuentan como a
 ## Demostración
 
 `src/demo/datos.json` se regenera con `python scripts/generar_demo.py` (requiere numpy y matplotlib).
+
+## Atribuciones y licencias
+
+- Citas: [citeproc-js](https://github.com/Juris-M/citeproc-js), © Frank Bennett, con licencia CPAL-1.0 o AGPL-1.0. Ambas imponen obligaciones (CPAL exige atribución visible, que la app muestra bajo la bibliografía). Revísalas antes de distribuir o comercializar.
+- Estilos y locales de `public/csl/`: [Citation Style Language](https://citationstyles.org), CC BY-SA 3.0.

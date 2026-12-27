@@ -21,6 +21,14 @@ test("cuenta, escritura persistente en Supabase y cierre de sesión", async ({ p
   await page.reload();
   await expect(editor).toContainText("Frase guardada en la nube.");
 
+  const modules = page.getByRole("navigation", { name: "Módulos" });
+  await modules.getByRole("button", { name: "Referencias", exact: true }).click();
+  await expect(page.getByRole("list", { name: "Biblioteca" }).getByRole("listitem")).toHaveCount(5);
+  await expect(page.getByText("Bibliografía citada")).toBeVisible();
+  await modules.getByRole("button", { name: "Manuscrito", exact: true }).click();
+  await page.getByRole("tab", { name: "Historial" }).click();
+  await expect(page.getByRole("list", { name: "Versiones" })).toContainText("Automática");
+
   await page.getByRole("link", { name: "ARCWriter Studio" }).click();
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
   await expect(page.getByLabel("Correo")).toBeVisible();

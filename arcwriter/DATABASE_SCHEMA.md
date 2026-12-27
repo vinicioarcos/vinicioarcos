@@ -19,15 +19,22 @@ projects 1─n writing_sessions (por usuario y día)
 
 Eliminación recuperable con `deleted_at`. `revision` cambia solo cuando cambia `content`. Aún no hay interfaz para invitar miembros.
 
+## Aplicado: `supabase/migrations/20261227120000_phase2.sql`
+
+- `document_nodes`: nuevas columnas `assignee`, `start_date`, `due_date`.
+- `bibliography_references`: CSL JSON, etiquetas, notas, origen; eliminación recuperable. Editan owner, coauthor y editor.
+- `document_versions`: inmutables (sin permiso de actualización); solo owner puede borrarlas.
+- Sin tabla `citations`: se derivan del contenido. Las colecciones se resuelven con etiquetas.
+
 ## Planificado (sin migración todavía)
 
 | Fase | Tablas | Relaciones principales |
 |---|---|---|
 | 1-6 | workspaces, manuscripts | workspaces 1─n projects; projects 1─n manuscripts 1─n document_nodes |
-| 2 | document_versions, references, citations, reference_collections, research_files, annotations, tasks, document_comments | citations une references con document_nodes; annotations pertenece a research_files |
+| 2 | research_files, annotations, tasks, document_comments | annotations pertenece a research_files |
 | 3 | knowledge_entities, knowledge_relationships, ai_conversations, ai_messages, ai_usage, embeddings | embeddings con `vector` e índice HNSW, filtrados por project_id |
 | 4 | datasets, code_blocks | ligados a project_id y document_nodes |
 | 5 | publication_templates, exports | exports referencia el archivo en Storage |
 | 6 | activity_logs | solo inserción |
 
-Cada tabla llevará `project_id` indexado, RLS con `has_project_role` y, si es contenido del usuario, `deleted_at`. `references` es palabra reservada en SQL: la tabla se llamará `bibliography_references`.
+Cada tabla llevará `project_id` indexado, RLS con `has_project_role` y, si es contenido del usuario, `deleted_at`.

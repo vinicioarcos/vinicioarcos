@@ -83,6 +83,10 @@ export interface DocNode {
   notes: string;
   targetWords: number;
   includeInCompile: boolean;
+  assignee: string;
+  /** AAAA-MM-DD o vacío. */
+  startDate: string;
+  dueDate: string;
   content: JSONContent;
   wordCount: number;
   revision: number;
@@ -100,7 +104,48 @@ export interface WritingDay {
 
 export type NodePatch = Partial<
   Pick<DocNode, "parentId" | "kind" | "title" | "position" | "status" | "synopsis" | "notes" |
-    "targetWords" | "includeInCompile" | "deletedAt">
+    "targetWords" | "includeInCompile" | "assignee" | "startDate" | "dueDate" | "deletedAt">
 >;
 
 export const emptyDoc = (): JSONContent => ({ type: "doc", content: [{ type: "paragraph" }] });
+
+/** Registro bibliográfico en CSL JSON, el formato que entiende el procesador de citas. */
+export interface CslItem {
+  id?: string;
+  type: string;
+  title?: string;
+  author?: { family?: string; given?: string; literal?: string }[];
+  issued?: { "date-parts"?: (number | string)[][] };
+  DOI?: string;
+  [field: string]: unknown;
+}
+
+export interface Reference {
+  id: string;
+  projectId: string;
+  csl: CslItem;
+  tags: string[];
+  notes: string;
+  /** Solo "crossref" significa que los datos vinieron de un registro consultado, no escrito a mano. */
+  source: "manual" | "bibtex" | "ris" | "csl-json" | "crossref";
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
+export const VERSION_ORIGINS = {
+  manual: "Instantánea",
+  auto: "Automática",
+  restore: "Antes de restaurar",
+} as const;
+
+export interface DocVersion {
+  id: string;
+  projectId: string;
+  nodeId: string;
+  content: JSONContent;
+  wordCount: number;
+  label: string;
+  origin: keyof typeof VERSION_ORIGINS;
+  createdAt: string;
+}

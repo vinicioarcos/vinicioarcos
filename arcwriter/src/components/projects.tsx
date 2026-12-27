@@ -28,8 +28,11 @@ export function Projects() {
     try { await task(); } catch (e) { setError((e as Error).message); }
     setBusy(false);
   }
-  const open = async (data: ReturnType<typeof demoProject>) => {
-    await getRepository().createProject(data.project, data.nodes);
+  const open = async (data: ReturnType<typeof fromBackup>) => {
+    const repo = getRepository();
+    await repo.createProject(data.project, data.nodes);
+    await repo.putReferences(data.references);
+    await repo.addVersions(data.versions);
     router.push(`/proyecto/${data.project.id}`);
   };
   const setDeleted = (p: Project, deletedAt: string | null) =>
@@ -48,7 +51,7 @@ export function Projects() {
       {!supabase && <p className="mb-6 text-sm text-muted">Modo local: no hay cuentas y los datos viven solo en este navegador. Exporta copias con regularidad.</p>}
       <div className="mb-6 flex flex-wrap gap-2">
         <Button variant="primary" disabled={busy} onClick={() => setCreating(true)}>Nuevo proyecto</Button>
-        <Button variant="outline" disabled={busy} onClick={() => void run(() => open(demoProject()))}>Crear el libro de demostración</Button>
+        <Button variant="outline" disabled={busy} onClick={() => void run(() => open({ ...demoProject(), versions: [] }))}>Crear el libro de demostración</Button>
         <Button variant="outline" disabled={busy} onClick={() => file.current?.click()}>Importar una copia</Button>
         <input ref={file} type="file" hidden accept="application/json,.json" aria-label="Archivo de copia" onChange={(e) => {
           const f = e.target.files?.[0];
@@ -91,7 +94,7 @@ export function Projects() {
       <Dialog open={creating} onClose={() => setCreating(false)} title="Nuevo proyecto">
         <MetaForm initial={{ title: "", meta: defaultMeta() }} submitLabel="Crear proyecto" onSubmit={async (title, meta) => {
           const project = makeProject(title, meta);
-          await open({ project, nodes: starterNodes(project.id) });
+          await open({ project, nodes: starterNodes(project.id), references: [], versions: [] });
         }} />
       </Dialog>
     </main>

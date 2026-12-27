@@ -1,14 +1,23 @@
 import Dexie, { type Table } from "dexie";
-import type { DocNode, Project, WritingDay } from "@/domain/types";
+import type { DocNode, DocVersion, Project, Reference, WritingDay } from "@/domain/types";
 import type { Repository } from "./repository";
 
 export class LocalDb extends Dexie {
   projects!: Table<Project, string>;
   nodes!: Table<DocNode, string>;
   writing!: Table<WritingDay, [string, string]>;
+  references!: Table<Reference, string>;
+  versions!: Table<DocVersion, string>;
   constructor(name = "arcwriter") {
     super(name);
     this.version(1).stores({ projects: "id", nodes: "id, projectId", writing: "[projectId+day], projectId" });
+    this.version(2)
+      .stores({ references: "id, projectId", versions: "id, nodeId, projectId" })
+      .upgrade((tx) => tx.table("nodes").toCollection().modify((n: DocNode) => {
+        n.assignee ??= "";
+        n.startDate ??= "";
+        n.dueDate ??= "";
+      }));
   }
 }
 
@@ -42,6 +51,16 @@ export function localRepository(db = new LocalDb()): Repository {
         await db.nodes.update(id, { content, wordCount, revision, updatedAt: new Date().toISOString() });
         return { ok: true as const, revision };
       }),
+    listReferences: (projectId) => db.references.where({ projectId }).toArray(),
+    async putReferences(refs) {
+      await db.references.bulkPut(refs);
+    },
+    listVersions: async (nodeId) =>
+      (await db.versions.where({ nodeId }).toArray()).sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+    listProjectVersions: (projectId) => db.versions.where({ projectId }).toArray(),
+    async addVersions(versions) {
+      await db.versions.bulkAdd(versions);
+    },
     addWriting: (projectId, day, words, seconds) =>
       db.transaction("rw", db.writing, async () => {
         const prev = await db.writing.get([projectId, day]);

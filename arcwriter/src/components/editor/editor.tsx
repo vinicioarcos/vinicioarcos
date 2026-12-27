@@ -1,19 +1,26 @@
 "use client";
 import type { JSONContent } from "@tiptap/core";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
-import { Bold, Highlighter, Italic, Link2, List, ListOrdered, Plus, Quote, Redo2, Undo2 } from "lucide-react";
+import { Bold, Highlighter, Italic, Link2, List, ListOrdered, Plus, Quote, Redo2, TextQuote, Undo2 } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import katex from "katex";
 import { Button, Dialog, IconButton, Menu } from "../ui";
 import { editorCommands } from "./commands";
+import type { CitationStore } from "./citation";
+import { CiteDialog } from "./cite-dialog";
 import { baseExtensions } from "./extensions";
+import type { CiteItem } from "@/domain/citations";
+import type { Reference } from "@/domain/types";
 import { slashMenu } from "./slash";
 
 type MathEdit = { kind: "inline" | "block"; latex: string; pos?: number };
 const MAX_IMAGE = 2 * 1024 * 1024;
 
-export default function Editor({ content, editable, onChange }:
-  { content: JSONContent; editable: boolean; onChange(content: JSONContent): void }) {
+export default function Editor({ content, editable, onChange, citations, references }: {
+  content: JSONContent; editable: boolean; onChange(content: JSONContent): void;
+  citations: CitationStore; references: Reference[];
+}) {
+  const [cite, setCite] = useState<{ items: CiteItem[]; pos?: number } | null>(null);
   const [math, setMath] = useState<MathEdit | null>(null);
   const [link, setLink] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
@@ -21,13 +28,20 @@ export default function Editor({ content, editable, onChange }:
   const commands = useMemo(() => editorCommands({
     math: (kind) => setMath({ kind, latex: "" }),
     image: () => document.getElementById(fileId)?.click(),
+    cite: () => setCite({ items: [] }),
   }), [fileId]);
 
   const editor = useEditor({
     immediatelyRender: false,
     editable,
     content,
-    extensions: [...baseExtensions((kind, node, pos) => setMath({ kind, latex: node.attrs.latex, pos })), slashMenu(commands)],
+    extensions: [
+      ...baseExtensions(
+        (kind, node, pos) => setMath({ kind, latex: node.attrs.latex, pos }),
+        { store: citations, onClick: (items, pos) => setCite({ items, pos }) },
+      ),
+      slashMenu(commands),
+    ],
     editorProps: { attributes: { class: "manuscript", "aria-label": "Texto del documento", spellcheck: "true" } },
     onUpdate: ({ editor }) => onChange(editor.getJSON()),
   });
@@ -61,6 +75,19 @@ export default function Editor({ content, editable, onChange }:
     else c.deleteInlineMath({ pos }).run();
   }
 
+  function saveCite(items: CiteItem[]) {
+    const pos = cite?.pos;
+    setCite(null);
+    if (pos === undefined) {
+      if (items.length) chain().insertContent({ type: "citation", attrs: { cid: crypto.randomUUID(), items } }).run();
+      return;
+    }
+    const node = editor!.state.doc.nodeAt(pos);
+    if (node?.type.name !== "citation") return;
+    if (items.length) editor!.view.dispatch(editor!.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, items }));
+    else chain().deleteRange({ from: pos, to: pos + node.nodeSize }).run();
+  }
+
   function addImage(f: File | undefined) {
     if (!f) return;
     if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(f.type) || f.size > MAX_IMAGE) {
@@ -92,6 +119,7 @@ export default function Editor({ content, editable, onChange }:
           {tool("Lista numerada", <ListOrdered size={15} />, active?.ordered, () => chain().toggleOrderedList().run())}
           {tool("Cita textual", <Quote size={15} />, active?.quote, () => chain().toggleBlockquote().run())}
           {tool("Enlace", <Link2 size={15} />, active?.link, () => setLink(editor.getAttributes("link").href ?? "https://"))}
+          {tool("Insertar cita", <TextQuote size={15} />, undefined, () => setCite({ items: [] }))}
           {tool("Deshacer", <Undo2 size={15} />, undefined, () => chain().undo().run())}
           {tool("Rehacer", <Redo2 size={15} />, undefined, () => chain().redo().run())}
           {active?.table && (
@@ -124,6 +152,7 @@ export default function Editor({ content, editable, onChange }:
       <input id={fileId} type="file" hidden accept="image/png,image/jpeg,image/webp,image/gif"
         onChange={(e) => { addImage(e.target.files?.[0]); e.target.value = ""; }} />
 
+      {cite && <CiteDialog initial={cite.items} references={references} onClose={() => setCite(null)} onSave={saveCite} />}
       <Dialog open={!!math} onClose={() => setMath(null)} title="Ecuación LaTeX">
         {math && (
           <form onSubmit={(e) => { e.preventDefault(); saveMath(); }} className="grid gap-3">

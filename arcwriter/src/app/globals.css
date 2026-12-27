@@ -79,7 +79,7 @@ body { background: var(--desk); color: var(--ink); font: 13.5px/1.45 var(--font-
   .status-revisado { border-color: var(--accent); background: var(--accent); }
   .status-finalizado { border-color: var(--ink); background: var(--ink); }
 
-  .tabs { display: flex; border-bottom: 1px solid var(--line); padding: 0 6px; }
+  .tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding: 0 6px; }
   .tab { padding: 8px 7px; color: var(--muted); border-bottom: 2px solid transparent; cursor: pointer; }
   .tab[data-state="active"] { color: var(--ink); border-color: var(--accent); }
   .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 3px 10px; border-block: 1px solid var(--line); }
@@ -98,6 +98,25 @@ body { background: var(--desk); color: var(--ink); font: 13.5px/1.45 var(--font-
   .calendar span[data-level="1"] { background: color-mix(in srgb, var(--accent) 40%, var(--line)); }
   .calendar span[data-level="2"] { background: color-mix(in srgb, var(--accent) 70%, var(--line)); }
   .calendar span[data-level="3"] { background: var(--accent); }
+}
+
+@layer components {
+  .citation { color: var(--accent); cursor: pointer; border-radius: 2px; }
+  .citation:hover, .ProseMirror-selectednode.citation { background: var(--wash); }
+  .bibliography .csl-entry { padding-left: 2em; text-indent: -2em; margin-bottom: .5em; }
+  .bibliography .csl-left-margin { display: inline; margin-right: .5em; }
+  .bibliography .csl-right-inline { display: inline; }
+  .cork { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .index-card { background: var(--page); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 3px; padding: 10px; touch-action: none; }
+  .index-card[data-over="true"], .column[data-over="true"] { outline: 2px solid var(--accent); }
+  .kanban { display: grid; grid-auto-flow: column; grid-auto-columns: 200px; gap: 10px; min-height: 100%; }
+  .column { background: color-mix(in srgb, var(--page) 45%, transparent); padding: 8px; border-radius: 4px; }
+  .outline { width: 100%; border-collapse: collapse; }
+  .outline th, .outline td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); font-weight: 400; }
+  .outline thead th { font-size: 12px; color: var(--muted); }
+  .diff { white-space: pre-wrap; font: 15px/1.6 var(--font-serif); max-height: 45vh; overflow: auto; }
+  .diff ins { text-decoration: underline; background: var(--wash); color: var(--accent); }
+  .diff del { color: var(--danger); }
 }
 
 /* Manuscrito */

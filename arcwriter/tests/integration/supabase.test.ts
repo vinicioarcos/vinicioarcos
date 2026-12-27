@@ -6,6 +6,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { beforeAll, describe, expect, it } from "vitest";
 import { supabaseRepository } from "@/data/supabase";
 import { makeNode, makeProject, newId, starterNodes } from "@/domain/factory";
+import { makeReference } from "@/domain/references";
 
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_ANON_KEY;
@@ -81,5 +82,34 @@ describe.skipIf(!url || !key)("Supabase: persistencia y RLS", () => {
     await repo.addWriting(project.id, "2026-12-27", 10, 30);
     await repo.addWriting(project.id, "2026-12-27", 5, 10);
     expect(await repo.listWriting(project.id)).toEqual([{ projectId: project.id, day: "2026-12-27", words: 15, seconds: 40 }]);
+  });
+});
+
+describe.skipIf(!url || !key)("Supabase: referencias y versiones", () => {
+  it("aísla las referencias, mantiene las versiones inmutables y guarda las fechas", async () => {
+    const [ana, beto] = await Promise.all([signUp(), signUp()]);
+    const repo = supabaseRepository(ana.client);
+    const other = supabaseRepository(beto.client);
+    const project = makeProject("Con referencias");
+    const nodes = starterNodes(project.id);
+    await repo.createProject(project, nodes);
+    const ref = makeReference(project.id, { type: "book", title: "Obra" }, "manual", ["a"]);
+    await repo.putReferences([ref]);
+    await repo.putReferences([{ ...ref, notes: "leída" }]);
+    expect((await repo.listReferences(project.id))[0]).toMatchObject({ notes: "leída", csl: ref.csl, tags: ["a"] });
+
+    const version = { id: newId(), projectId: project.id, nodeId: nodes[0]!.id, content: { type: "doc" }, wordCount: 0, label: "uno", origin: "manual" as const, createdAt: new Date().toISOString() };
+    await repo.addVersions([version]);
+    expect(await repo.listVersions(nodes[0]!.id)).toMatchObject([{ label: "uno", content: { type: "doc" } }]);
+    const changed = await ana.client.from("document_versions").update({ label: "otro" }).eq("id", version.id).select();
+    expect(changed.error).not.toBeNull();
+
+    expect(await other.listReferences(project.id)).toEqual([]);
+    expect(await other.listProjectVersions(project.id)).toEqual([]);
+    await expect(other.putReferences([{ ...ref, notes: "intruso" }])).rejects.toThrow();
+    await expect(other.addVersions([{ ...version, id: newId() }])).rejects.toThrow();
+
+    await repo.updateNodes([{ id: nodes[0]!.id, patch: { startDate: "2026-03-01", assignee: "Ana" } }]);
+    expect((await repo.listNodes(project.id)).find((n) => n.id === nodes[0]!.id)).toMatchObject({ startDate: "2026-03-01", assignee: "Ana", dueDate: "" });
   });
 });

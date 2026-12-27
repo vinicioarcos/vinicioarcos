@@ -5,8 +5,8 @@ import { subtreeWords } from "@/domain/tree";
 import { estimatedPages, plainText } from "@/domain/words";
 import { Field } from "./ui";
 
-export function Inspector({ node, nodes, editable, onPatch }:
-  { node: DocNode; nodes: DocNode[]; editable: boolean; onPatch(patch: NodePatch): void }) {
+export function Inspector({ node, nodes, editable, onPatch, history }:
+  { node: DocNode; nodes: DocNode[]; editable: boolean; onPatch(patch: NodePatch): void; history: React.ReactNode }) {
   const text = plainText(node.content);
   const total = subtreeWords(nodes, node.id);
   const stats: [string, string | number][] = [
@@ -27,7 +27,7 @@ export function Inspector({ node, nodes, editable, onPatch }:
   return (
     <Tabs.Root defaultValue="props" className="flex h-full flex-col" aria-label="Inspector">
       <Tabs.List className="tabs" aria-label="Secciones del inspector">
-        {[["props", "Propiedades"], ["synopsis", "Sinopsis"], ["notes", "Notas"], ["stats", "Cifras"]].map(([v, l]) => (
+        {[["props", "Propiedades"], ["synopsis", "Sinopsis"], ["notes", "Notas"], ["stats", "Cifras"], ["history", "Historial"]].map(([v, l]) => (
           <Tabs.Trigger key={v} value={v!} className="tab">{l}</Tabs.Trigger>
         ))}
       </Tabs.List>
@@ -54,6 +54,7 @@ export function Inspector({ node, nodes, editable, onPatch }:
             </div>
           )}
         </Tabs.Content>
+        <Tabs.Content value="history">{history}</Tabs.Content>
         <Tabs.Content value="synopsis">{text_("synopsis", "Sinopsis")}</Tabs.Content>
         <Tabs.Content value="notes">{text_("notes", "Notas privadas (no se compilan)")}</Tabs.Content>
         <Tabs.Content value="stats">
