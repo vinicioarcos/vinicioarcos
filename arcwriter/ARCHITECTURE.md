@@ -16,7 +16,7 @@ Navegador
 |---|---|
 | El cliente habla con Supabase; no hay rutas de API propias | La autorización vive en PostgreSQL (RLS). Las fases con secretos (IA, compilación) sí usarán rutas de servidor. |
 | Sesión de `supabase-js` en el navegador, sin `@supabase/ssr` | No se renderiza contenido privado en el servidor. |
-| Concurrencia optimista por `revision` | Evita sobrescrituras silenciosas sin Yjs. Yjs llegará con la colaboración (fase 6). |
+| Concurrencia optimista por `revision` en modo local; Yjs con Supabase | Sin cuentas no hay con quién combinar; con cuentas, dos personas editan a la vez. |
 | Contenido como JSON de ProseMirror | Estructurado y validado por esquema; base para exportar. |
 | TypeScript 5.9 y no 7.x | El 7 es la reescritura nativa, recién publicada; la compatibilidad con Next y las herramientas no está comprobada aquí. |
 | KaTeX 0.18 y no 0.19 | Rango admitido por la extensión matemática de TipTap; 0.18.10 no tiene avisos en `npm audit`. |
@@ -39,6 +39,13 @@ Navegador
 
 ## Publicación
 - `src/publish/book.ts` reúne el manuscrito una vez (citas, numeraciones, avisos) y cada formato tiene su escritor. Todo ocurre en el navegador: el manuscrito no sale del equipo.
+
+## Edición simultánea
+- Con Supabase todo documento se edita como un documento Yjs (`src/collab/session.ts`). Cada cambio es una fila de `collab_updates`; no hay servidor de colaboración que mantener.
+- Realtime solo avisa; los cambios se leen por PostgREST, con una lectura periódica de respaldo. Lo no confirmado queda en una bandeja de salida en `localStorage`.
+- `document_nodes.content` es una instantánea para buscar, contar, versionar y publicar.
+- La estructura (árbol, títulos, metas) no usa Yjs: se refresca cada pocos segundos y gana la última escritura.
+- Las filas no se compactan: la carga de un documento muy editado crecerá.
 
 ## Límites conocidos
 - Cada versión guarda el contenido completo, imágenes incluidas; no hay poda. Vigila el tamaño de la base de datos y de las copias (importación limitada a 20 MB).

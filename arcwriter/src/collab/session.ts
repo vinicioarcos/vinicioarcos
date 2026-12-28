@@ -27,8 +27,10 @@ export function applyContent(doc: Y.Doc, content: JSONContent) {
 
 export interface Transport {
   /** Cambios guardados con id mayor que `after`, en orden. */
-  pull(after: number): Promise<{ id: number; data: string }[]>;
+  pull(after: number): Promise<{ id: number; data: string; seed: boolean }[]>;
   push(data: string, seed: boolean): Promise<"ok" | "duplicate">;
+  /** Retira un cambio dañado. Devuelve false si no hay permiso (solo el propietario). */
+  discard(id: number): Promise<boolean>;
   subscribe(changed: () => void): () => void;
 }
 
@@ -36,11 +38,11 @@ export function supabaseTransport(client: SupabaseClient, projectId: string, nod
   const table = () => client.from("collab_updates");
   return {
     async pull(after) {
-      const out: { id: number; data: string }[] = [];
+      const out: { id: number; data: string; seed: boolean }[] = [];
       for (;;) {
-        const { data, error } = await table().select("id,data").eq("node_id", nodeId).gt("id", out.at(-1)?.id ?? after).order("id").limit(500);
+        const { data, error } = await table().select("id,data,seed:is_seed").eq("node_id", nodeId).gt("id", out.at(-1)?.id ?? after).order("id").limit(500);
         if (error) throw new Error(error.message);
-        out.push(...(data as { id: number; data: string }[]));
+        out.push(...(data as { id: number; data: string; seed: boolean }[]));
         if (data.length < 500) return out;
       }
     },
@@ -49,6 +51,11 @@ export function supabaseTransport(client: SupabaseClient, projectId: string, nod
       if (error?.code === "23505") return "duplicate";
       if (error) throw new Error(error.message);
       return "ok";
+    },
+    async discard(id) {
+      const { data, error } = await table().delete().eq("id", id).select("id");
+      if (error) throw new Error(error.message);
+      return data.length > 0;
     },
     subscribe(changed) {
       const channel = client.channel(`node:${nodeId}:${Math.random().toString(36).slice(2)}`)
@@ -101,14 +108,32 @@ export async function openSession(
   let sending: Promise<void> | null = null;
   let closed = false;
 
+  let seeded = false;
+  let brokenSeed: number | null = null;
   const pull = async () => {
     const rows = await transport.pull(Math.max(0, last - OVERLAP));
-    doc.transact(() => { for (const row of rows) Y.applyUpdate(doc, fromBase64(row.data), REMOTE); }, REMOTE);
+    doc.transact(() => {
+      for (const row of rows) {
+        // Un cambio ilegible se salta: no puede dejar el documento sin abrir.
+        try {
+          const update = fromBase64(row.data);
+          Y.decodeUpdate(update);
+          Y.applyUpdate(doc, update, REMOTE);
+          if (row.seed) seeded = true;
+        } catch {
+          if (row.seed) brokenSeed = row.id;
+        }
+      }
+    }, REMOTE);
     last = Math.max(last, rows.at(-1)?.id ?? 0);
   };
 
   await pull();
-  if (last === 0) {
+  // Sin estado inicial legible no se puede editar: el documento saldría vacío y se guardaría así.
+  if (brokenSeed !== null && !(await transport.discard(brokenSeed))) {
+    throw new Error("El documento compartido está dañado. Se repara cuando lo abre quien creó el proyecto.");
+  }
+  if (!seeded) {
     // Si otra persona lo sembró primero, se usa su estado y se descarta el propio.
     await transport.push(toBase64(seedUpdate(initial)), true);
     await pull();

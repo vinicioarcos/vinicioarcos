@@ -1,7 +1,7 @@
 "use client";
 import { BookOpen, BookUp, BrainCircuit, CalendarRange, Download, FolderOpen, LayoutDashboard, Library, Maximize2, Minimize2, PanelLeft, PanelRight, Search, Settings, Trash2, Users } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { format, loadAssets } from "@/citation/engine";
 import { Publish } from "@/components/publish";
 import { Share } from "@/components/share";
@@ -42,6 +42,13 @@ const SAVE_LABEL: Record<SaveState, string> = {
   saved: "Guardado", dirty: "Sin guardar", saving: "Guardando…", error: "No se pudo guardar. Reintentar", conflict: "Conflicto de versiones",
 };
 
+const NARROW = "(max-width: 767px)";
+const watchNarrow = (change: () => void) => {
+  const query = matchMedia(NARROW);
+  query.addEventListener("change", change);
+  return () => query.removeEventListener("change", change);
+};
+
 export function Workspace({ projectId }: { projectId: string }) {
   const [project, setProject] = useState<Project | null>(null);
   const [nodes, setNodes] = useState<DocNode[]>([]);
@@ -71,6 +78,9 @@ export function Workspace({ projectId }: { projectId: string }) {
   const [knowledge, setKnowledge] = useState<KnowledgeEntry[]>([]);
   const editorRef = useRef<TiptapEditor | null>(null);
   const [publishing, setPublishing] = useState(false);
+  // En pantallas estrechas solo cabe un panel: árbol, texto o inspector.
+  const narrow = useSyncExternalStore(watchNarrow, () => matchMedia(NARROW).matches, () => false);
+  const [drawer, setDrawer] = useState<"binder" | "inspector" | null>(null);
   const [sharing, setSharing] = useState(false);
   /** Con cuentas, cada documento se edita como documento compartido. */
   const sessions = useRef(new Map<string, Session>());
@@ -310,7 +320,7 @@ export function Workspace({ projectId }: { projectId: string }) {
     if (added[0]) { setSelected(added[0].id); setView("manuscript"); }
   };
 
-  const select = (id: string) => { setSelected(id); setView("manuscript"); };
+  const select = (id: string) => { setSelected(id); setView("manuscript"); setDrawer(null); };
   const create = (kind: NodeKind, parentId: string | null) =>
     insert([makeNode(projectId, kind, NODE_KINDS[kind], nextPosition(nodes, parentId), { parentId })]);
   const actions: BinderActions = {
@@ -430,6 +440,30 @@ export function Workspace({ projectId }: { projectId: string }) {
       citations={citationStore} references={references} onReady={onEditor} dataFiles={dataFiles} />
   ) : <p className="p-10 text-muted">Elige un elemento del manuscrito o crea uno con el botón +.</p>;
 
+  const binderPanel = <Binder nodes={nodes} selected={selected} actions={actions} editable />;
+  const inspectorPanel = node && (
+    <Inspector node={node} nodes={nodes} editable onPatch={(p) => patch([{ id: node.id, patch: p }])}
+      history={<History key={node.id} node={node} editable refresh={versionTick} onRestore={restoreVersion}
+        onSnapshot={async (label) => addVersion(await storedNode(node.id), "manual", label)} />}
+      assistant={<Assistant key={node.id} projectId={projectId} node={node} nodes={alive(nodes)} language={project.meta.language}
+        references={references} knowledge={knowledge} getEditor={() => editorRef.current}
+        onBeforeApply={async () => addVersion(await storedNode(node.id), "ai")}
+        onKeep={(title, body) => saveKnowledge(makeEntry(projectId, "note", title, body, ["ia"]))} />} />
+  );
+  const textPanel = (
+    <div className="flex h-full flex-col bg-page">
+      <div className="flex items-center gap-2 px-3 py-1.5">
+        {!focus && <IconButton label="Mostrar u ocultar el árbol (Ctrl+\)" onClick={() => (narrow ? setDrawer("binder") : setPanels((p) => ({ ...p, binder: !p.binder })))}><PanelLeft size={15} /></IconButton>}
+        <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">{node?.title ?? "Sin documento"}</h1>
+        <IconButton label={focus ? "Salir del modo sin distracciones" : "Modo sin distracciones (Ctrl+Mayús+F)"} onClick={() => setFocus((f) => !f)}>
+          {focus ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+        </IconButton>
+        {!focus && <IconButton label="Mostrar u ocultar el inspector (Ctrl+.)" onClick={() => (narrow ? setDrawer("inspector") : setPanels((p) => ({ ...p, inspector: !p.inspector })))}><PanelRight size={15} /></IconButton>}
+      </div>
+      <div className="min-h-0 flex-1">{editorArea}</div>
+    </div>
+  );
+
   return (
     <div className="flex h-dvh flex-col">
       {!focus && (
@@ -437,7 +471,7 @@ export function Workspace({ projectId }: { projectId: string }) {
           <Link href="/" className="font-serif font-semibold whitespace-nowrap">ARCWriter Studio</Link>
           <span className="truncate text-muted max-md:hidden">{project.title}</span>
           <span className="flex-1" />
-          <button type="button" role="status" className="save-state" data-state={state} onClick={() => void flushAll()}>{SAVE_LABEL[state]}</button>
+          <button type="button" className="save-state" data-state={state} onClick={() => void flushAll()}><span role="status">{SAVE_LABEL[state]}</span></button>
           {!supabase && <span className="chip" title="Los datos viven solo en este navegador. Exporta copias con regularidad.">Modo local</span>}
           <span className="tabular-nums whitespace-nowrap">{totalWords.toLocaleString("es")} palabras</span>
           <IconButton label="Buscar (Ctrl+K)" onClick={() => setPalette(true)}><Search size={16} /></IconButton>
@@ -465,40 +499,33 @@ export function Workspace({ projectId }: { projectId: string }) {
           </nav>
         )}
         <main className="min-w-0 flex-1">
-          {view === "manuscript" && (
+          {view === "manuscript" && narrow && (
+            <div className="flex h-full flex-col">
+              {drawer && <Button variant="outline" className="m-2" onClick={() => setDrawer(null)}>Volver al texto</Button>}
+              {drawer === "binder" && <div className="min-h-0 flex-1 overflow-auto bg-desk">{binderPanel}</div>}
+              {drawer === "inspector" && <div className="min-h-0 flex-1 overflow-auto bg-desk">{inspectorPanel}</div>}
+              {/* El texto sigue montado para no perder el cursor ni el historial de deshacer. */}
+              <div className={drawer ? "hidden" : "min-h-0 flex-1"}>{textPanel}</div>
+            </div>
+          )}
+          {view === "manuscript" && !narrow && (
             <Group orientation="horizontal" className="h-full">
               {!focus && panels.binder && (
                 <>
                   <Panel id="binder" defaultSize="260px" minSize="180px" maxSize="45%" className="bg-desk">
-                    <Binder nodes={nodes} selected={selected} actions={actions} editable />
+                    {binderPanel}
                   </Panel>
                   <Separator className="separator" />
                 </>
               )}
               <Panel id="editor" minSize="320px">
-                <div className="flex h-full flex-col bg-page">
-                  <div className="flex items-center gap-2 px-3 py-1.5">
-                    {!focus && <IconButton label="Mostrar u ocultar el árbol (Ctrl+\)" onClick={() => setPanels((p) => ({ ...p, binder: !p.binder }))}><PanelLeft size={15} /></IconButton>}
-                    <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">{node?.title ?? "Sin documento"}</h1>
-                    <IconButton label={focus ? "Salir del modo sin distracciones" : "Modo sin distracciones (Ctrl+Mayús+F)"} onClick={() => setFocus((f) => !f)}>
-                      {focus ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
-                    </IconButton>
-                    {!focus && <IconButton label="Mostrar u ocultar el inspector (Ctrl+.)" onClick={() => setPanels((p) => ({ ...p, inspector: !p.inspector }))}><PanelRight size={15} /></IconButton>}
-                  </div>
-                  <div className="min-h-0 flex-1">{editorArea}</div>
-                </div>
+                {textPanel}
               </Panel>
               {!focus && panels.inspector && node && (
                 <>
                   <Separator className="separator" />
                   <Panel id="inspector" defaultSize="280px" minSize="220px" maxSize="45%" className="bg-desk">
-                    <Inspector node={node} nodes={nodes} editable onPatch={(p) => patch([{ id: node.id, patch: p }])}
-                      history={<History key={node.id} node={node} editable refresh={versionTick} onRestore={restoreVersion}
-                        onSnapshot={async (label) => addVersion(await storedNode(node.id), "manual", label)} />}
-                      assistant={<Assistant key={node.id} projectId={projectId} node={node} nodes={alive(nodes)} language={project.meta.language}
-                        references={references} knowledge={knowledge} getEditor={() => editorRef.current}
-                        onBeforeApply={async () => addVersion(await storedNode(node.id), "ai")}
-                        onKeep={(title, body) => saveKnowledge(makeEntry(projectId, "note", title, body, ["ia"]))} />} />
+                    {inspectorPanel}
                   </Panel>
                 </>
               )}

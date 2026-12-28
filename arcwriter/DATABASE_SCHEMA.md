@@ -17,7 +17,7 @@ projects 1─n writing_sessions (por usuario y día)
 | Editar metadatos | owner, coauthor |
 | Eliminar, restaurar, gestionar miembros | owner |
 
-Eliminación recuperable con `deleted_at`. `revision` cambia solo cuando cambia `content`. Aún no hay interfaz para invitar miembros.
+Eliminación recuperable con `deleted_at`. `revision` cambia solo cuando cambia `content`.
 
 ## Aplicado: `supabase/migrations/20261227120000_phase2.sql`
 
@@ -37,6 +37,17 @@ Eliminación recuperable con `deleted_at`. `revision` cambia solo cuando cambia 
 - `knowledge_entries`: entradas por proyecto, con referencia opcional y borrado recuperable.
 - `ai_usage`: gasto por usuario. Solo lectura e inserción; sin editar ni borrar, y la fecha la pone la base.
 - `document_versions.origin` admite `ai`.
+
+## Aplicado: `supabase/migrations/20261229000000_collaboration.sql`
+
+- `collab_updates`: cambios de Yjs por documento (base64), solo inserción; un único estado inicial por documento; publicada en Realtime.
+- Funciones `share_project` (solo propietario) y `list_members`.
+
+## Aplicado: `supabase/migrations/20261229120000_hardening.sql`
+
+- `project_id` inmutable en referencias, archivos, anotaciones y conocimiento.
+- `collab_updates`: solo base64 y borrado por el propietario.
+- Control de ciclos también al insertar documentos.
 
 ## Planificado (sin migración todavía)
 

@@ -21,7 +21,7 @@
 - Notas al pie y finales, referencias cruzadas, figuras y tablas numeradas automáticamente.
 - Comentarios, control de cambios, marcadores, buscar y reemplazar, edición Markdown, vista dividida.
 - Menús contextuales con clic derecho; navegación del árbol con flechas.
-- Recuperación de contraseña. Interfaz en inglés. Auditoría WCAG 2.2 AA (no realizada).
+- Recuperación de contraseña. Interfaz en inglés.
 - Despliegue real en Vercel (documentado, sin probar).
 
 ## Fase 2: planificación, referencias y versiones
@@ -90,10 +90,20 @@
 - PDF directo sin diálogo de impresión; HTML, Markdown y JATS.
 - En Word, las ecuaciones alineadas quedan centradas sin alinear; las celdas combinadas en vertical no se respetan en LaTeX.
 
-## Fases siguientes y criterios de aceptación
+## Fase 6: colaboración, seguridad y despliegue
 
-| Fase | Contenido | Se acepta cuando |
-|---|---|---|
-| 6 | Colaboración (Yjs), endurecimiento, despliegue | Dos usuarios editan a la vez sin pérdida; auditoría de seguridad y accesibilidad |
+| Funcionalidad | Estado |
+|---|---|
+| Compartir como coautor o editor, quitar acceso | Verificado |
+| Edición simultánea y trabajo sin conexión | Verificado con dos navegadores contra Supabase local |
+| Revisión de seguridad por un agente independiente y correcciones | Hecha; riesgos abiertos en SECURITY.md |
+| Accesibilidad: reglas automáticas de axe en tres temas y uso a 320 px | Verificado |
+| Despliegue en Vercel con Supabase | Preparado (`vercel.json`), **sin ejecutar** |
 
-No hay todavía nada de la fase 6.
+### Pendiente de la fase 6
+- Desplegar y probar en producción.
+- Cursores y presencia de otras personas; comentarios y control de cambios.
+- Roles de revisor y lector en la interfaz (existen en la base, pero el editor no tiene modo de solo lectura).
+- Compactar `collab_updates`; invitaciones con aceptación.
+- Accesibilidad: revisión manual con lector de pantalla y teclado (axe no la sustituye); mover por teclado en el árbol usa el menú, no arrastre.
+- Rendimiento: medido el tamaño de descarga (unos 370 KB de JavaScript comprimido al entrar, 830 KB con el editor abierto); sin medir con manuscritos muy grandes.

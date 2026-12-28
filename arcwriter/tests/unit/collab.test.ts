@@ -10,17 +10,23 @@ const text = (c: JSONContent) => (c.content ?? []).map((p) => (p.content ?? []).
 function server() {
   const rows: { id: number; data: string; seed: boolean }[] = [];
   let offline = false;
+  let owner = false;
   const transport: Transport = {
     pull: async (after) => rows.filter((r) => r.id > after),
     push: async (data, seed) => {
       if (offline) throw new Error("sin red");
       if (seed && rows.some((r) => r.seed)) return "duplicate";
-      rows.push({ id: rows.length + 1, data, seed });
+      rows.push({ id: (rows.at(-1)?.id ?? 0) + 1, data, seed });
       return "ok";
+    },
+    discard: async (id) => {
+      if (!owner) return false;
+      rows.splice(rows.findIndex((r) => r.id === id), 1);
+      return true;
     },
     subscribe: () => () => {},
   };
-  return { transport, rows, setOffline: (v: boolean) => (offline = v) };
+  return { transport, rows, setOffline: (v: boolean) => (offline = v), asOwner: () => (owner = true) };
 }
 const memory = (): Outbox => { let list: string[] = []; return { read: () => list, write: (l) => (list = l) }; };
 const paragraph = (s: { doc: Y.Doc }, i: number) => (s.doc.getXmlFragment(FIELD).get(i) as Y.XmlElement).get(0) as Y.XmlText;
@@ -70,5 +76,17 @@ describe("edición simultánea", () => {
     await a.flush(); await b.flush(); await a.pull(); await b.pull();
     expect(text(a.content())).toBe("uno de Beto|dos restaurado");
     expect(b.content()).toEqual(a.content());
+  });
+
+  it("un cambio dañado se salta, y un estado inicial dañado lo repara el propietario", async () => {
+    const s = server();
+    await openSession(s.transport, doc("uno"), memory());
+    s.rows.push({ id: 2, data: "AAAA////", seed: false }, { id: 3, data: "!!!", seed: false });
+    expect(text((await openSession(s.transport, doc("x"), memory())).content())).toBe("uno");
+
+    s.rows.splice(0, s.rows.length, { id: 1, data: "!!!", seed: true });
+    await expect(openSession(s.transport, doc("guardado"), memory())).rejects.toThrow("dañado");
+    s.asOwner();
+    expect(text((await openSession(s.transport, doc("guardado"), memory())).content())).toBe("guardado");
   });
 });

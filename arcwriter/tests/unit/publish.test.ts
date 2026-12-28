@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { manuscriptCitations } from "@/domain/citations";
 import { makeNode, makeProject } from "@/domain/factory";
 import { buildBook, parseRuns } from "@/publish/book";
-import { toLatex } from "@/publish/latex";
+import { toLatex, unsafeMath } from "@/publish/latex";
 
 const project = makeProject("Libro");
 const doc = (...content: object[]) => ({ content: { type: "doc", content: content as never[] } });
@@ -39,3 +39,16 @@ describe("publicación", () => {
     ]);
   });
 });
+
+describe("ecuaciones al exportar a LaTeX", () => {
+  it("admite matemáticas y rechaza lo que lee archivos", () => {
+    for (const ok of [String.raw`\hat{\beta} = (X^{\top}X)^{-1}X^{\top}y`, String.raw`\begin{aligned} y &= x \\ z &= 1 \end{aligned}`, String.raw`\left\{ a \mid b \right\}\, \text{si } n \to \infty`]) {
+      expect(unsafeMath(ok), ok).toBe(false);
+    }
+    for (const bad of [String.raw`\InputIfFileExists{/etc/passwd}{}{}`, String.raw`\VerbatimInput{/etc/passwd}`, String.raw`\begin{filecontents}{x}\end{filecontents}`,
+      String.raw`\\\input{x}`, String.raw`\makeatletter\@@input x`, String.raw`\csname input\endcsname`, "^^5cinput", String.raw`\begin {verbatim}x`]) {
+      expect(unsafeMath(bad), bad).toBe(true);
+    }
+  });
+});
+

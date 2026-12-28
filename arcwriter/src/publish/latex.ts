@@ -15,8 +15,40 @@ const SPECIAL: Record<string, string> = {
 export const tex = (s: string) => Array.from(s, (c) =>
   SPECIAL[c] ?? (c === "−" ? "\\ensuremath{-}" : SYMBOLS[c] ? `\\ensuremath{\\${SYMBOLS[c]}}` : c)).join("");
 
-/** Órdenes que leen o escriben archivos o redefinen TeX: nunca pasan desde una ecuación. */
-const UNSAFE = /\\(input|include|openin|openout|read|write|immediate|catcode|csname|def|edef|gdef|xdef|let|newcommand|renewcommand|usepackage|special|directlua|loop)(?![a-zA-Z])|\^\^/;
+/**
+ * Una ecuación solo puede usar órdenes matemáticas conocidas. Es una lista de permitidas porque TeX
+ * tiene demasiadas formas de leer archivos del computador como para enumerar las prohibidas.
+ */
+const MATH = new Set(`
+alpha beta gamma delta epsilon varepsilon zeta eta theta vartheta iota kappa varkappa lambda mu nu xi pi varpi rho varrho
+sigma varsigma tau upsilon phi varphi chi psi omega Gamma Delta Theta Lambda Xi Pi Sigma Upsilon Phi Psi Omega
+frac dfrac tfrac cfrac binom dbinom sqrt sum prod coprod int iint iiint oint lim limsup liminf max min sup inf arg det dim
+exp log ln lg sin cos tan cot sec csc sinh cosh tanh arcsin arccos arctan deg gcd ker hom Pr bmod pmod mod
+limits nolimits left right middle big Big bigg Bigg bigl bigr Bigl Bigr biggl biggr lbrace rbrace langle rangle
+lvert rvert lVert rVert vert Vert lfloor rfloor lceil rceil backslash
+hat widehat bar overline underline tilde widetilde vec overrightarrow overleftarrow dot ddot check breve acute grave mathring
+overbrace underbrace overset underset stackrel substack atop
+mathbb mathbf mathit mathrm mathsf mathtt mathcal mathfrak boldsymbol bm text textrm textbf textit operatorname
+displaystyle textstyle scriptstyle scriptscriptstyle
+cdot cdots ldots dots vdots ddots times div pm mp ast star circ bullet oplus ominus otimes odot
+leq le geq ge neq ne ll gg approx equiv sim simeq cong propto doteq prec succ preceq succeq
+in notin ni subset subseteq supset supseteq cup cap bigcup bigcap bigoplus bigotimes setminus emptyset varnothing
+forall exists nexists neg lnot land lor wedge vee bigwedge bigvee implies iff Rightarrow Leftarrow Leftrightarrow
+rightarrow leftarrow leftrightarrow longrightarrow longleftarrow mapsto longmapsto to gets uparrow downarrow xrightarrow xleftarrow
+Longrightarrow Longleftarrow Longleftrightarrow hookrightarrow rightharpoonup
+partial nabla infty prime aleph hbar ell Re Im wp angle perp parallel mid nmid triangle square Box diamond top bot
+quad qquad hspace vspace phantom hphantom vphantom not colon
+begin end label tag nonumber notag boxed cancel
+`.split(/\s+/).filter(Boolean));
+const ENVIRONMENTS = new Set(["matrix", "pmatrix", "bmatrix", "Bmatrix", "vmatrix", "Vmatrix", "smallmatrix", "cases", "aligned", "alignedat", "gathered", "split", "array"]);
+
+export function unsafeMath(latex: string): boolean {
+  if (latex.includes("^^")) return true;
+  // Los pares \\ son saltos de línea: se quitan para no confundir lo que sigue con una orden.
+  const plain = latex.replace(/\\\\/g, " ");
+  if ([...plain.matchAll(/\\([a-zA-Z@]+)/g)].some(([, name]) => !MATH.has(name!))) return true;
+  return [...plain.matchAll(/\\(?:begin|end)\s*(?:\{([^}]*)\})?/g)].some(([, name]) => !ENVIRONMENTS.has((name ?? "").replace(/\*$/, "")));
+}
 
 export function toLatex(book: Book, layout: Layout): { data: Uint8Array; source: string; warnings: string[] } {
   const warnings = new Set(book.warnings);
@@ -37,8 +69,8 @@ export function toLatex(book: Book, layout: Layout): { data: Uint8Array; source:
     return `\\begin{center}\\includegraphics[width=${width}\\linewidth,height=0.8\\textheight,keepaspectratio]{${name}}\\end{center}\n`;
   };
   const math = (latex: string) => {
-    if (UNSAFE.test(latex)) {
-      warnings.add("Se omitió una ecuación con órdenes de TeX no permitidas.");
+    if (unsafeMath(latex)) {
+      warnings.add("Se omitió una ecuación con órdenes de TeX no permitidas. Solo se admiten órdenes matemáticas.");
       return null;
     }
     // Una línea en blanco cierra el modo matemático.

@@ -104,7 +104,21 @@ describe.skipIf(!url || !key)("Supabase: persistencia y RLS", () => {
     expect(await supabaseRepository(beto.client).listNodes(shared.id)).toHaveLength(list.length);
     expect((await beto.client.from("collab_updates").insert(update)).error).toBeNull();
     expect((await beto.client.from("collab_updates").insert({ ...update, created_by: ana.id })).error).not.toBeNull();
-    expect((await beto.client.from("collab_updates").delete().eq("node_id", node).select()).error).not.toBeNull();
+    expect((await beto.client.from("collab_updates").delete().eq("node_id", node).select()).data).toEqual([]);
+    expect((await beto.client.from("collab_updates").insert({ ...update, data: "!!!" })).error).not.toBeNull();
+
+    // Un invitado no puede llevarse la biblioteca a un proyecto suyo.
+    const mine = makeProject("De Beto");
+    await supabaseRepository(beto.client).createProject(mine, starterNodes(mine.id));
+    const ref = crypto.randomUUID();
+    const added = await ana.client.from("bibliography_references").insert({ id: ref, project_id: shared.id, csl: {}, source: "manual" }).select();
+    expect(added.error).toBeNull();
+    expect((await beto.client.from("bibliography_references").update({ project_id: mine.id }).eq("id", ref)).error?.message).toContain("inmutable");
+
+    const [x, y] = [crypto.randomUUID(), crypto.randomUUID()];
+    const { data: row } = await ana.client.from("document_nodes").select("*").eq("id", node).single();
+    const loop = [{ ...row, id: x, parent_id: y }, { ...row, id: y, parent_id: x }];
+    expect((await ana.client.from("document_nodes").insert(loop)).error).not.toBeNull();
     expect((await beto.client.rpc("share_project", { pid: shared.id, invitee: user.user!.email, member_role: "coauthor" })).error).not.toBeNull();
     expect((await beto.client.from("project_members").update({ role: "owner" }).eq("project_id", shared.id).select()).data).toEqual([]);
 

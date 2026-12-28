@@ -1,6 +1,6 @@
 # ARCWriter Studio
 
-Entorno de escritura académica y editorial. **Estado: fases 1 a 5 de 6, todas con pendientes.** Lo que está y lo que falta se detalla en [ROADMAP.md](ROADMAP.md).
+Entorno de escritura académica y editorial. **Estado: las seis fases con su núcleo implementado, todas con pendientes.** Lo que está y lo que falta se detalla en [ROADMAP.md](ROADMAP.md).
 
 ## Qué hace hoy
 
@@ -19,6 +19,7 @@ Entorno de escritura académica y editorial. **Estado: fases 1 a 5 de 6, todas c
 - Base de conocimiento.
 - Python en el navegador (Pyodide), aislado y sin red: texto, tablas y gráficos guardados bajo el código que los produjo, con aviso si el código cambia.
 - Ecuaciones en bloque numeradas.
+- Proyectos compartidos con edición simultánea (con Supabase).
 - Publicación del libro en PDF (impresión), Word, EPUB y LaTeX, con portada, contenido, bibliografía y avisos de lo que conviene revisar.
 - Libro de demostración de econometría con datos sintéticos.
 
@@ -85,11 +86,28 @@ npx supabase db push
 
 ## Despliegue en Vercel
 
-1. Importa el repositorio en Vercel y elige `arcwriter` como **Root Directory**.
-2. Añade `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` antes de compilar (la CSP se genera con ellas).
-3. En Supabase, Authentication, pon la URL de producción como *Site URL* y activa la confirmación por correo.
+Sin Supabase se publica en modo local: cada visitante guarda sus libros en su propio navegador. Para cuentas y colaboración necesitas un proyecto de Supabase.
+
+1. En supabase.com crea un proyecto y aplica las migraciones:
+
+```bash
+npx supabase link
+```
+
+```bash
+npx supabase db push
+```
+
+2. En Vercel importa el repositorio y elige `arcwriter` como **Root Directory** (`vercel.json` ya define la compilación, incluidas las librerías de Python).
+3. Antes de compilar, añade `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` (la política de seguridad se genera con ellas). Nunca pongas la clave `service_role`.
+4. En Supabase, Authentication: pon la URL de producción como *Site URL* y **activa la confirmación por correo** (compartir un proyecto depende de ella).
+5. No actives `AI_ALLOW_LOCAL` en un servidor público.
 
 Este procedimiento **no se ha probado todavía**: no se ha desplegado la aplicación.
+
+## Trabajar entre varias personas
+
+Con Supabase, el botón **Compartir** da acceso a una cuenta ya registrada, como coautor o editor. El texto se edita a la vez y lo escrito sin conexión se envía al volver. Los cambios de estructura (capítulos, títulos, estados) llegan en unos segundos; si dos personas cambian el mismo título, queda el último.
 
 ## Pruebas
 

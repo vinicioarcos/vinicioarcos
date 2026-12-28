@@ -28,6 +28,8 @@ export async function authorize(req: Request): Promise<Caller> {
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) {
     if (process.env.AI_ALLOW_LOCAL !== "true") throw new Refused("Sin cuentas de usuario, la IA requiere AI_ALLOW_LOCAL=true (solo en tu propio computador).", 503);
+    // Sin cuentas, solo se atiende a este computador: otro nombre puede ser una web que apunta aquí (DNS rebinding).
+    if (!/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.get("host") ?? "")) throw new Refused("Sin cuentas, la IA solo responde en localhost.", 403);
     return { id: "local", db: null };
   }
   const token = req.headers.get("authorization")?.replace(/^Bearer /i, "");

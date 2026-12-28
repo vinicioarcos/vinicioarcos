@@ -12,7 +12,7 @@ export function staleOutputs(doc: PMNode): { from: number; to: number }[] {
   doc.descendants((node, pos, parent, index) => {
     if (node.type.name !== "codeOutput") return true;
     const code = index > 0 ? parent!.child(index - 1) : null;
-    if (code?.type.name !== "codeBlock" || fingerprint(code.textContent) !== (node.attrs.run as OutputAttrs).hash) {
+    if (code?.type.name !== "codeBlock" || fingerprint(code.textContent) !== (node.attrs.run as OutputAttrs | null)?.hash) {
       out.push({ from: pos, to: pos + node.nodeSize });
     }
     return false;
@@ -74,7 +74,15 @@ export const CodeOutput = Node.create({
   parseHTML: () => [{ tag: "div[data-type='code-output']" }],
   renderHTML: ({ HTMLAttributes }) => ["div", mergeAttributes(HTMLAttributes, { "data-type": "code-output" })],
   addNodeView() {
-    return ({ node }) => ({ dom: node.attrs.run ? render(node.attrs.run as OutputAttrs) : el("div", "code-output", "Resultado vacío") });
+    return ({ node }) => {
+      // Un resultado mal formado (importado o escrito a mano) no puede tumbar el editor.
+      try {
+        if (node.attrs.run) return { dom: render(node.attrs.run as OutputAttrs) };
+      } catch {
+        return { dom: el("div", "code-output", "Resultado ilegible") };
+      }
+      return { dom: el("div", "code-output", "Resultado vacío") };
+    };
   },
   addProseMirrorPlugins() {
     return [new Plugin({

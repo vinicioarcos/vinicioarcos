@@ -34,3 +34,25 @@ jobs:
       - run: npm run test:export
       - run: npm run python:paquetes
       - run: npm run test:e2e -- --trace off
+  cuentas:
+    # Permisos, compartir y edición simultánea contra un Supabase real.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: arcwriter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: arcwriter/package-lock.json
+      - run: npm ci
+      - run: npx supabase start -x studio,imgproxy,mailpit,postgres-meta,edge-runtime,logflare,vector,supavisor
+      - run: npx playwright install --with-deps chromium
+      - name: Permisos y pruebas de dos personas
+        run: |
+          eval "$(npx supabase status -o env | grep -E '^(API_URL|ANON_KEY)=')"
+          SUPABASE_URL="$API_URL" SUPABASE_ANON_KEY="$ANON_KEY" npm run test:integration
+          E2E_SUPABASE=1 NEXT_PUBLIC_SUPABASE_URL="$API_URL" NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY" npm run test:e2e -- --trace off
