@@ -1,4 +1,5 @@
 import Dexie, { type Table } from "dexie";
+import type { Annotation, ResearchFile } from "@/domain/library";
 import type { DocNode, DocVersion, Project, Reference, WritingDay } from "@/domain/types";
 import type { Repository } from "./repository";
 
@@ -8,6 +9,10 @@ export class LocalDb extends Dexie {
   writing!: Table<WritingDay, [string, string]>;
   references!: Table<Reference, string>;
   versions!: Table<DocVersion, string>;
+  files!: Table<ResearchFile, string>;
+  /** Se guarda como ArrayBuffer: es portable entre navegadores. */
+  blobs!: Table<{ id: string; data: ArrayBuffer }, string>;
+  annotations!: Table<Annotation, string>;
   constructor(name = "arcwriter") {
     super(name);
     this.version(1).stores({ projects: "id", nodes: "id, projectId", writing: "[projectId+day], projectId" });
@@ -18,6 +23,7 @@ export class LocalDb extends Dexie {
         n.startDate ??= "";
         n.dueDate ??= "";
       }));
+    this.version(3).stores({ files: "id, projectId", blobs: "id", annotations: "id, projectId, fileId" });
   }
 }
 
@@ -60,6 +66,32 @@ export function localRepository(db = new LocalDb()): Repository {
     listProjectVersions: (projectId) => db.versions.where({ projectId }).toArray(),
     async addVersions(versions) {
       await db.versions.bulkAdd(versions);
+    },
+    listFiles: (projectId) => db.files.where({ projectId }).toArray(),
+    async addFile(file, data) {
+      // Se lee antes de abrir la transacción: esperar fuera de IndexedDB la cerraría.
+      const bytes = data ? await data.arrayBuffer() : null;
+      await db.transaction("rw", db.files, db.blobs, async () => {
+        await db.files.add(file);
+        if (bytes) await db.blobs.add({ id: file.id, data: bytes });
+      });
+    },
+    async updateFile(file) {
+      await db.files.put(file);
+    },
+    purgeFile: (file) => db.transaction("rw", db.files, db.blobs, db.annotations, async () => {
+      await db.files.delete(file.id);
+      await db.blobs.delete(file.id);
+      await db.annotations.where({ fileId: file.id }).delete();
+    }),
+    async getFileData(file) {
+      const row = await db.blobs.get(file.id);
+      if (!row) throw new Error("El archivo no está guardado en este navegador.");
+      return new Blob([row.data], { type: file.mime });
+    },
+    listAnnotations: (projectId) => db.annotations.where({ projectId }).toArray(),
+    async putAnnotations(list) {
+      await db.annotations.bulkPut(list);
     },
     addWriting: (projectId, day, words, seconds) =>
       db.transaction("rw", db.writing, async () => {

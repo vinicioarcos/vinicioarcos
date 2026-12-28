@@ -14,6 +14,7 @@ Entorno de escritura académica y editorial. **Estado: fases 1 y 2 de 6, ambas c
 - Citas en el texto y bibliografía en APA 7, Chicago, Harvard, Vancouver, IEEE y MLA (citeproc-js).
 - Versiones: automáticas, instantáneas, comparación y restauración.
 - Planificación: corcho, esquema, kanban y cronograma.
+- Biblioteca: archivos de hasta 20 MB, lector PDF con búsqueda, resaltados, notas y marcadores, citas textuales al manuscrito y enlaces web.
 - Libro de demostración de econometría con datos sintéticos.
 
 ## Instalación
@@ -100,5 +101,6 @@ Sin esas variables, las pruebas de integración se **omiten** (no cuentan como a
 
 ## Atribuciones y licencias
 
+- Lector PDF: [PDF.js](https://mozilla.github.io/pdf.js/), Apache-2.0. ZIP: fflate, MIT.
 - Citas: [citeproc-js](https://github.com/Juris-M/citeproc-js), © Frank Bennett, con licencia CPAL-1.0 o AGPL-1.0. Ambas imponen obligaciones (CPAL exige atribución visible, que la app muestra bajo la bibliografía). Revísalas antes de distribuir o comercializar.
 - Estilos y locales de `public/csl/`: [Citation Style Language](https://citationstyles.org), CC BY-SA 3.0.

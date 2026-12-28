@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Annotation, ResearchFile } from "@/domain/library";
 import type { DocNode, DocVersion, NodePatch, Project, Reference } from "@/domain/types";
 import type { Repository } from "./repository";
 
@@ -37,7 +38,36 @@ export function supabaseRepository(client: SupabaseClient): Repository {
     }
   }
 
+  const bucket = () => client.storage.from("research");
+  const path = (f: ResearchFile) => `${f.projectId}/${f.id}`;
+
   const repo: Repository = {
+    listFiles: (projectId) => all<ResearchFile>("research_files", "project_id", projectId),
+    async addFile(file, data) {
+      if (data) check(await bucket().upload(path(file), data, { contentType: file.mime }));
+      const { error } = await client.from("research_files").insert(toRow(file));
+      if (error) {
+        if (data) await bucket().remove([path(file)]);
+        throw new Error(error.message);
+      }
+    },
+    async updateFile(file) {
+      const rows = check<Row[] | null>(await client.from("research_files").update(toRow(file)).eq("id", file.id).select("id"));
+      if (!rows?.length) throw new Error("No tienes permiso para modificar este archivo.");
+    },
+    async purgeFile(file) {
+      if (file.size) check(await bucket().remove([path(file)]));
+      const rows = check<Row[] | null>(await client.from("research_files").delete().eq("id", file.id).select("id"));
+      if (!rows?.length) throw new Error("No tienes permiso para borrar este archivo.");
+    },
+    async getFileData(file) {
+      const data = check<Blob | null>(await bucket().download(path(file)));
+      return new Blob([data!], { type: file.mime });
+    },
+    listAnnotations: (projectId) => all<Annotation>("annotations", "project_id", projectId),
+    async putAnnotations(list) {
+      if (list.length) check(await client.from("annotations").upsert(list.map(toRow)));
+    },
     listReferences: (projectId) => all<Reference>("bibliography_references", "project_id", projectId),
     async putReferences(refs) {
       if (refs.length) check(await client.from("bibliography_references").upsert(refs.map(toRow)));

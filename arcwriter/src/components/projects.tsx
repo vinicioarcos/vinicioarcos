@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getRepository, supabase } from "@/data/client";
 import { demoProject } from "@/demo/econometria";
-import { fromBackup } from "@/domain/backup";
+import { fromBackup, fromZip } from "@/domain/backup";
 import { defaultMeta, makeProject, starterNodes } from "@/domain/factory";
 import type { Project } from "@/domain/types";
 import { MetaForm } from "./meta-form";
@@ -33,6 +33,10 @@ export function Projects() {
     await repo.createProject(data.project, data.nodes);
     await repo.putReferences(data.references);
     await repo.addVersions(data.versions);
+    for (const { file, data: bytes } of data.files) {
+      await repo.addFile(file, bytes ? new Blob([bytes as Uint8Array<ArrayBuffer>], { type: file.mime }) : null);
+    }
+    await repo.putAnnotations(data.annotations);
     router.push(`/proyecto/${data.project.id}`);
   };
   const setDeleted = (p: Project, deletedAt: string | null) =>
@@ -51,16 +55,21 @@ export function Projects() {
       {!supabase && <p className="mb-6 text-sm text-muted">Modo local: no hay cuentas y los datos viven solo en este navegador. Exporta copias con regularidad.</p>}
       <div className="mb-6 flex flex-wrap gap-2">
         <Button variant="primary" disabled={busy} onClick={() => setCreating(true)}>Nuevo proyecto</Button>
-        <Button variant="outline" disabled={busy} onClick={() => void run(() => open({ ...demoProject(), versions: [] }))}>Crear el libro de demostración</Button>
+        <Button variant="outline" disabled={busy} onClick={() => void run(() => open({ ...demoProject(), versions: [], files: [], annotations: [] }))}>Crear el libro de demostración</Button>
         <Button variant="outline" disabled={busy} onClick={() => file.current?.click()}>Importar una copia</Button>
-        <input ref={file} type="file" hidden accept="application/json,.json" aria-label="Archivo de copia" onChange={(e) => {
+        <input ref={file} type="file" hidden accept="application/json,application/zip,.json,.zip" aria-label="Archivo de copia" onChange={(e) => {
           const f = e.target.files?.[0];
           e.target.value = "";
           if (!f) return;
           void run(async () => {
-            if (f.size > 20 * 1024 * 1024) throw new Error("La copia supera los 20 MB.");
+            const zip = f.name.toLowerCase().endsWith(".zip");
+            if (f.size > (zip ? 300 : 20) * 1024 * 1024) throw new Error("La copia es demasiado grande.");
             let data;
-            try { data = fromBackup(await f.text()); } catch { throw new Error("El archivo no es una copia válida de ARCWriter."); }
+            try {
+              data = zip ? fromZip(new Uint8Array(await f.arrayBuffer())) : fromBackup(await f.text());
+            } catch {
+              throw new Error("El archivo no es una copia válida de ARCWriter.");
+            }
             await open(data);
           });
         }} />
@@ -94,7 +103,7 @@ export function Projects() {
       <Dialog open={creating} onClose={() => setCreating(false)} title="Nuevo proyecto">
         <MetaForm initial={{ title: "", meta: defaultMeta() }} submitLabel="Crear proyecto" onSubmit={async (title, meta) => {
           const project = makeProject(title, meta);
-          await open({ project, nodes: starterNodes(project.id), references: [], versions: [] });
+          await open({ project, nodes: starterNodes(project.id), references: [], versions: [], files: [], annotations: [] });
         }} />
       </Dialog>
     </main>

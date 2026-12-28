@@ -6,7 +6,9 @@ const dev = process.env.NODE_ENV !== "production";
 const csp = [
   "default-src 'self'",
   // Next inyecta scripts en línea; un nonce exigiría render dinámico (ver SECURITY.md).
-  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+  // wasm-unsafe-eval: decodificadores de imagen de PDF.js. No habilita eval de JavaScript.
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${dev ? " 'unsafe-eval'" : ""}`,
+  "worker-src 'self' blob:",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",

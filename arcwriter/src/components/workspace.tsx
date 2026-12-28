@@ -1,5 +1,5 @@
 "use client";
-import { BookOpen, CalendarRange, Download, LayoutDashboard, Library, Maximize2, Minimize2, PanelLeft, PanelRight, Search, Settings, Trash2 } from "lucide-react";
+import { BookOpen, CalendarRange, Download, FolderOpen, LayoutDashboard, Library, Maximize2, Minimize2, PanelLeft, PanelRight, Search, Settings, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { format, loadAssets } from "@/citation/engine";
@@ -7,7 +7,8 @@ import { Group, Panel, Separator } from "react-resizable-panels";
 import { browserDrafts, createAutosaver, type SaveState } from "@/data/autosave";
 import { getRepository, supabase } from "@/data/client";
 import { dayKey } from "@/domain/activity";
-import { toBackup } from "@/domain/backup";
+import { toBackup, toZip } from "@/domain/backup";
+import { isLink, quoteBlock } from "@/domain/library";
 import { citationsIn, manuscriptCitations, type Citation } from "@/domain/citations";
 import { makeNode, newId } from "@/domain/factory";
 import { alive, duplicate, flatten, move, nextPosition, restore, trash, trashRoots, type Patch } from "@/domain/tree";
@@ -19,6 +20,7 @@ import { download, slug } from "./download";
 import { createCitationStore, safeHtml } from "./editor/citation";
 import Editor from "./editor/editor";
 import { History } from "./history";
+import { Library as ResearchLibrary } from "./library/library";
 import { Planning } from "./planning";
 import { References } from "./references";
 import { Inspector } from "./inspector";
@@ -28,7 +30,7 @@ import { Spine } from "./spine";
 import { ThemeButton, useTheme } from "./theme";
 import { Button, Dialog, IconButton } from "./ui";
 
-type View = "manuscript" | "planning" | "references" | "dashboard" | "settings" | "trash";
+type View = "manuscript" | "planning" | "library" | "references" | "dashboard" | "settings" | "trash";
 const SAVE_LABEL: Record<SaveState, string> = {
   saved: "Guardado", dirty: "Sin guardar", saving: "Guardando…", error: "No se pudo guardar. Reintentar", conflict: "Conflicto de versiones",
 };
@@ -145,16 +147,28 @@ export function Workspace({ projectId }: { projectId: string }) {
     return found;
   };
 
+  /** Sustituye el texto guardado desde fuera del editor, sin pisar cambios. */
+  async function replaceContent(current: DocNode, content: DocNode["content"]) {
+    const words = countWords(content);
+    const result = await getRepository().saveContent(current.id, content, words, current.revision);
+    if (!result.ok) throw new Error("El documento cambió entretanto. Vuelve a intentarlo.");
+    savers.current.delete(current.id);
+    setLiveCitations((m) => { const next = new Map(m); next.delete(current.id); return next; });
+    setNodes((list) => list.map((n) => (n.id === current.id ? { ...n, content, wordCount: words, revision: result.revision } : n)));
+    setGeneration((g) => g + 1);
+  }
+
   async function restoreVersion(version: DocVersion) {
     const current = await storedNode(version.nodeId);
     await addVersion(current, "restore");
-    const words = countWords(version.content);
-    const result = await getRepository().saveContent(current.id, version.content, words, current.revision);
-    if (!result.ok) throw new Error("El documento cambió mientras restaurabas. Vuelve a intentarlo.");
-    savers.current.delete(current.id);
-    setLiveCitations((m) => { const next = new Map(m); next.delete(current.id); return next; });
-    setNodes((list) => list.map((n) => (n.id === current.id ? { ...n, content: version.content, wordCount: words, revision: result.revision } : n)));
-    setGeneration((g) => g + 1);
+    await replaceContent(current, version.content);
+  }
+
+  async function insertQuote(nodeId: string, quote: string, referenceId: string, page: string) {
+    const current = await storedNode(nodeId);
+    await addVersion(current, "auto");
+    const body = current.content.content ?? [];
+    await replaceContent(current, { ...current.content, content: [...body, quoteBlock(quote, referenceId, page)] });
   }
 
   function edit(target: DocNode, content: DocNode["content"]) {
@@ -264,16 +278,24 @@ export function Workspace({ projectId }: { projectId: string }) {
   if (!project) return <p className="p-10 text-muted">Cargando proyecto…</p>;
 
   const exportBackup = () => void flushAll().then(async () => {
-    const list = await getRepository().listNodes(projectId);
     const repo = getRepository();
-    download(`${slug(project.title)}.arcwriter.json`,
-      toBackup(project, list, await repo.listReferences(projectId), await repo.listProjectVersions(projectId)));
+    const list = await repo.listNodes(projectId);
+    const files = await repo.listFiles(projectId);
+    const json = toBackup(project, list, await repo.listReferences(projectId), await repo.listProjectVersions(projectId),
+      { files, annotations: await repo.listAnnotations(projectId) });
+    // Con archivos, la copia es un ZIP que los incluye.
+    const stored = files.filter((f) => !isLink(f));
+    if (!stored.length) return download(`${slug(project.title)}.arcwriter.json`, json);
+    const data = new Map<string, Uint8Array>();
+    for (const f of stored) data.set(f.id, new Uint8Array(await (await repo.getFileData(f)).arrayBuffer()));
+    download(`${slug(project.title)}.arcwriter.zip`, toZip(json, data) as Uint8Array<ArrayBuffer>, "application/zip");
   }).catch((e: Error) => setError(e.message));
 
   const state = (node && states[node.id]) || (unsaved ? "dirty" : "saved");
   const paletteActions = [
     { label: "Nuevo capítulo", run: () => create("chapter", null) },
     { label: "Ver planificación", run: () => setView("planning") },
+    { label: "Ver biblioteca", run: () => setView("library") },
     { label: "Ver referencias", run: () => setView("references") },
     { label: "Ver métricas", run: () => setView("dashboard") },
     { label: "Datos del proyecto", run: () => setView("settings") },
@@ -313,6 +335,7 @@ export function Workspace({ projectId }: { projectId: string }) {
           <nav className="rail" aria-label="Módulos">
             {nav("manuscript", "Manuscrito", BookOpen)}
             {nav("planning", "Planificación", CalendarRange)}
+            {nav("library", "Biblioteca", FolderOpen)}
             {nav("references", "Referencias", Library)}
             {nav("dashboard", "Métricas", LayoutDashboard)}
             {nav("settings", "Datos del proyecto", Settings)}
@@ -358,6 +381,10 @@ export function Workspace({ projectId }: { projectId: string }) {
           {view === "planning" && (
             <Planning nodes={nodes} onOpen={select} onPatch={(id, p) => patch([{ id, patch: p }])}
               onMove={(id, target, place) => patch(move(nodes, id, target, place))} />
+          )}
+          {view === "library" && (
+            <ResearchLibrary projectId={projectId} references={references} onSaveReferences={saveReferences}
+              target={node && { id: node.id, title: node.title }} onInsertQuote={insertQuote} />
           )}
           {view === "references" && (
             <References projectId={projectId} title={project.title} references={references} citations={citations} nodes={alive(nodes)} onSave={saveReferences}

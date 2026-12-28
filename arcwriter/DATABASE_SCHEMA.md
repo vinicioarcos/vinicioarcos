@@ -26,12 +26,18 @@ Eliminación recuperable con `deleted_at`. `revision` cambia solo cuando cambia 
 - `document_versions`: inmutables (sin permiso de actualización); solo owner puede borrarlas.
 - Sin tabla `citations`: se derivan del contenido. Las colecciones se resuelven con etiquetas.
 
+## Aplicado: `supabase/migrations/20261228000000_library.sql`
+
+- `research_files`: metadatos de archivos y enlaces; referencia opcional; eliminación recuperable.
+- `annotations`: página, tipo, rectángulos relativos a la página, texto citado y comentario.
+- Bucket privado `research`, ruta `{project_id}/{file_id}`, con políticas por rol del proyecto y límite de 20 MB.
+
 ## Planificado (sin migración todavía)
 
 | Fase | Tablas | Relaciones principales |
 |---|---|---|
 | 1-6 | workspaces, manuscripts | workspaces 1─n projects; projects 1─n manuscripts 1─n document_nodes |
-| 2 | research_files, annotations, tasks, document_comments | annotations pertenece a research_files |
+| 2 | tasks, document_comments | |
 | 3 | knowledge_entities, knowledge_relationships, ai_conversations, ai_messages, ai_usage, embeddings | embeddings con `vector` e índice HNSW, filtrados por project_id |
 | 4 | datasets, code_blocks | ligados a project_id y document_nodes |
 | 5 | publication_templates, exports | exports referencia el archivo en Storage |

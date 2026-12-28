@@ -11,6 +11,11 @@
 - El HTML de la bibliografía se reconstruye con una lista de etiquetas permitidas. Las referencias importadas se validan en forma.
 - La única conexión externa nueva es `api.crossref.org`, y solo cuando el usuario busca. Se envía la consulta, no el manuscrito.
 
+- Archivos: lista cerrada de tipos, 20 MB, firma del PDF comprobada. El tipo MIME se decide por la extensión y la vista previa de texto no interpreta HTML.
+- PDF.js 6 (las versiones 5.6 a 6.1 permiten ejecutar código con un PDF malicioso, GHSA-hq66-cqwq-w95j). La CSP admite `wasm-unsafe-eval` para sus decodificadores.
+- Las copias ZIP limitan el tamaño descomprimido y validan cada archivo.
+- No hay antivirus: descargar un archivo de oficina subido por otra persona tiene el riesgo habitual.
+
 ## Riesgos abiertos
 - La CSP permite `script-src 'unsafe-inline'`; endurecerla exige nonces y render dinámico.
 - El token de sesión y los borradores viven en `localStorage`. En equipos compartidos, cierra sesión y borra los datos del navegador.

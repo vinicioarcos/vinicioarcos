@@ -33,11 +33,13 @@
 | Citas con página, bibliografía, seis estilos CSL | Verificado (seis estilos en unitarias; APA e IEEE en navegador) |
 | Alta manual, edición, etiquetas, notas, papelera, exportar | Implementado (exportar BibTeX verificado) |
 | Versiones: automáticas, instantáneas, comparar, restaurar | Verificado |
+| Biblioteca: subir, validar, leer PDF, buscar, resaltar, citar, copia ZIP, borrar | Verificado (PDF de prueba sencillos; no con PDF complejos) |
 | Corcho, esquema, kanban, cronograma | Verificado |
 
 ### Pendiente de la fase 2
-- **Biblioteca de investigación**: archivos, lector PDF, anotaciones y Supabase Storage.
-- Adjuntar PDF y extraer metadatos; sincronización con Zotero (se puede importar su exportación BibTeX o CSL JSON).
+- Biblioteca: sin OCR para PDF escaneados, sin búsqueda en todos los PDF a la vez, sin vista de documentos de Office ni notebooks, sin carpetas (se usan etiquetas).
+- Los metadatos de un PDF solo se proponen (DOI y Crossref, o título y autor del archivo); conversar con el documento es de la fase 3.
+- Sincronización con Zotero (se puede importar su exportación BibTeX o CSL JSON).
 - Estilos CSL propios; mapa mental; columnas configurables en kanban; dependencias en el cronograma.
 - Fusionar duplicados (hoy solo se señalan y se omiten al importar).
 

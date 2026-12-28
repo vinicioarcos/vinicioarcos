@@ -2,6 +2,7 @@
  * Requiere Supabase local: `npx supabase start`.
  * Variables: SUPABASE_URL y SUPABASE_ANON_KEY (ver `npx supabase status`).
  */
+import { makeAnnotation, makeFile } from "@/domain/library";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { beforeAll, describe, expect, it } from "vitest";
 import { supabaseRepository } from "@/data/supabase";
@@ -111,5 +112,32 @@ describe.skipIf(!url || !key)("Supabase: referencias y versiones", () => {
 
     await repo.updateNodes([{ id: nodes[0]!.id, patch: { startDate: "2026-03-01", assignee: "Ana" } }]);
     expect((await repo.listNodes(project.id)).find((n) => n.id === nodes[0]!.id)).toMatchObject({ startDate: "2026-03-01", assignee: "Ana", dueDate: "" });
+  });
+});
+
+describe.skipIf(!url || !key)("Supabase: biblioteca", () => {
+  it("guarda el archivo en un bucket privado y lo aísla de otras cuentas", async () => {
+    const [ana, beto] = await Promise.all([signUp(), signUp()]);
+    const repo = supabaseRepository(ana.client);
+    const other = supabaseRepository(beto.client);
+    const project = makeProject("Con archivos");
+    await repo.createProject(project, starterNodes(project.id));
+    const file = makeFile(project.id, "nota.txt", 4);
+    await repo.addFile(file, new Blob(["hola"], { type: "text/plain" }));
+    await repo.putAnnotations([makeAnnotation(project.id, file.id, 1, "note", { comment: "c" })]);
+    expect(await (await repo.getFileData(file)).text()).toBe("hola");
+    expect((await repo.listAnnotations(project.id))[0]).toMatchObject({ comment: "c", fileId: file.id });
+
+    expect(await other.listFiles(project.id)).toEqual([]);
+    expect(await other.listAnnotations(project.id)).toEqual([]);
+    await expect(other.getFileData(file)).rejects.toThrow();
+    const intruder = await beto.client.storage.from("research").upload(`${project.id}/intruso`, new Blob(["x"]));
+    expect(intruder.error).not.toBeNull();
+    await expect(other.updateFile({ ...file, name: "robado" })).rejects.toThrow();
+
+    await repo.purgeFile(file);
+    expect(await repo.listFiles(project.id)).toEqual([]);
+    expect(await repo.listAnnotations(project.id)).toEqual([]);
+    await expect(repo.getFileData(file)).rejects.toThrow();
   });
 });

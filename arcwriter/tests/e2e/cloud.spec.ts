@@ -1,3 +1,4 @@
+import { makePdf } from "../fixtures/pdf";
 import { expect, test } from "@playwright/test";
 
 test("cuenta, escritura persistente en Supabase y cierre de sesión", async ({ page }) => {
@@ -28,6 +29,13 @@ test("cuenta, escritura persistente en Supabase y cierre de sesión", async ({ p
   await modules.getByRole("button", { name: "Manuscrito", exact: true }).click();
   await page.getByRole("tab", { name: "Historial" }).click();
   await expect(page.getByRole("list", { name: "Versiones" })).toContainText("Automática");
+
+  await modules.getByRole("button", { name: "Biblioteca", exact: true }).click();
+  await page.getByLabel("Archivos para la biblioteca").setInputFiles({ name: "estudio.pdf", mimeType: "application/pdf", buffer: makePdf(["Texto en la nube"]) });
+  await page.getByRole("button", { name: "Abrir estudio.pdf" }).click();
+  await expect(page.locator(".textLayer")).toContainText("Texto en la nube");
+  await page.getByRole("button", { name: "Nota en la página" }).click();
+  await expect(page.getByLabel("Comentario en la página 1")).toBeVisible();
 
   await page.getByRole("link", { name: "ARCWriter Studio" }).click();
   await page.getByRole("button", { name: "Cerrar sesión" }).click();

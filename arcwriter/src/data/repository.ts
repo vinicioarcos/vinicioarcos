@@ -1,4 +1,5 @@
 import type { JSONContent } from "@tiptap/core";
+import type { Annotation, ResearchFile } from "@/domain/library";
 import type { DocNode, DocVersion, NodePatch, Project, Reference, WritingDay } from "@/domain/types";
 
 export type SaveResult = { ok: true; revision: number } | { ok: false; current: DocNode };
@@ -20,6 +21,15 @@ export interface Repository {
   listVersions(nodeId: string): Promise<DocVersion[]>;
   listProjectVersions(projectId: string): Promise<DocVersion[]>;
   addVersions(versions: DocVersion[]): Promise<void>;
+  listFiles(projectId: string): Promise<ResearchFile[]>;
+  /** `data` es null para los enlaces web. */
+  addFile(file: ResearchFile, data: Blob | null): Promise<void>;
+  updateFile(file: ResearchFile): Promise<void>;
+  /** Borrado definitivo del archivo y sus anotaciones. */
+  purgeFile(file: ResearchFile): Promise<void>;
+  getFileData(file: ResearchFile): Promise<Blob>;
+  listAnnotations(projectId: string): Promise<Annotation[]>;
+  putAnnotations(list: Annotation[]): Promise<void>;
   addWriting(projectId: string, day: string, words: number, seconds: number): Promise<void>;
   listWriting(projectId: string): Promise<WritingDay[]>;
 }
