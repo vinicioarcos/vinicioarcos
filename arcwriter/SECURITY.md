@@ -24,6 +24,8 @@
 - `/pyodide/` responde con `Access-Control-Allow-Origin: *` porque el marco aislado no tiene origen; son archivos públicos.
 - Los resultados se muestran como texto; los gráficos solo se admiten como PNG en base64. Un proyecto importado puede traer resultados falsos: la huella detecta cambios, no es una firma.
 - El código ve los archivos de la biblioteca cuyo nombre menciona. No puede enviarlos fuera.
+- Publicación: todo el texto se escapa según el formato; los enlaces se limitan a http, https y mailto; la vista de impresión es un marco sin scripts.
+- LaTeX: se descartan las ecuaciones con órdenes que leen, escriben o redefinen (`\input`, `\write`, `\csname`…). Es una lista de bloqueo, no una garantía: compila con `-no-shell-escape` y revisa proyectos ajenos.
 
 ## Riesgos abiertos
 - El código puede agotar la memoria de la pestaña; no hay límite propio.

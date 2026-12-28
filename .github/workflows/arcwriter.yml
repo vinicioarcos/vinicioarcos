@@ -1,0 +1,36 @@
+name: ARCWriter Studio
+on:
+  push:
+    paths: ["arcwriter/**", ".github/workflows/arcwriter.yml"]
+  pull_request:
+    paths: ["arcwriter/**", ".github/workflows/arcwriter.yml"]
+permissions:
+  contents: read
+jobs:
+  comprobar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: arcwriter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: arcwriter/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Herramientas para abrir cada formato
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq texlive-xetex texlive-latex-extra texlive-lang-spanish lmodern fonts-dejavu-core libreoffice-writer libreoffice-math poppler-utils
+          pip install --target "$RUNNER_TEMP/epubcheck" epubcheck==5.4.0
+          echo "EPUBCHECK_JAR=$(find "$RUNNER_TEMP/epubcheck" -name epubcheck.jar)" >> "$GITHUB_ENV"
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:export
+      - run: npm run python:paquetes
+      - run: npm run test:e2e -- --trace off

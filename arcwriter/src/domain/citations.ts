@@ -1,5 +1,5 @@
 import type { JSONContent } from "@tiptap/core";
-import { flatten } from "./tree";
+import { compiled } from "./tree";
 import type { DocNode } from "./types";
 
 export interface CiteItem {
@@ -22,8 +22,7 @@ export function citationsIn(doc: JSONContent, nodeId: string): Citation[] {
 
 /** Todas las citas en orden de lectura: los estilos numéricos dependen de él. */
 export function manuscriptCitations(nodes: DocNode[], live: Map<string, Citation[]> = new Map()): Citation[] {
-  return flatten(nodes)
-    .filter(({ node }) => node.includeInCompile)
+  return compiled(nodes)
     .flatMap(({ node }) => live.get(node.id) ?? citationsIn(node.content, node.id));
 }
 

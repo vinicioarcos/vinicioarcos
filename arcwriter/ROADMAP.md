@@ -75,11 +75,25 @@
 - Avisar cuando cambia un archivo de datos (hoy solo se registra su huella).
 - Límite de memoria para el código (hoy solo de tiempo).
 
+## Fase 5: maquetación y publicación
+
+| Funcionalidad | Estado |
+|---|---|
+| LaTeX (compila con XeLaTeX), EPUB (pasa EPUBCheck), Word (abre en LibreOffice), PDF por impresión (Chromium) | Verificado con un libro de prueba; también en CI |
+| Portada, contenido, bibliografía, numeración, figuras, tablas, resultados de código | Verificado |
+| Tamaño de página y de letra; avisos antes de entregar | Implementado |
+
+### Pendiente de la fase 5
+- Word no se ha probado en Microsoft Word, solo en LibreOffice.
+- Plantillas editoriales, portada con imagen, encabezados propios, índice con números de página en Word y PDF.
+- Notas al pie, índice analítico, glosario, referencias cruzadas.
+- PDF directo sin diálogo de impresión; HTML, Markdown y JATS.
+- En Word, las ecuaciones alineadas quedan centradas sin alinear; las celdas combinadas en vertical no se respetan en LaTeX.
+
 ## Fases siguientes y criterios de aceptación
 
 | Fase | Contenido | Se acepta cuando |
 |---|---|---|
-| 5 | Maquetación y exportación (PDF, DOCX, EPUB, LaTeX…) | Cada formato activado produce un archivo que abre en su herramienta, probado en CI |
 | 6 | Colaboración (Yjs), endurecimiento, despliegue | Dos usuarios editan a la vez sin pérdida; auditoría de seguridad y accesibilidad |
 
-No hay todavía nada de las fases 5 y 6, incluida la exportación a formatos editoriales.
+No hay todavía nada de la fase 6.

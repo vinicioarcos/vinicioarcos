@@ -1,7 +1,7 @@
 # Convenciones de ARCWriter Studio
 
 ## Comandos
-`npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e`. Integración: ver README.
+`npm run lint`, `npm run typecheck`, `npm test`, `npm run test:e2e`. Si tocas `src/publish`, también `npm run test:export`. Integración: ver README.
 Todo debe pasar antes de dar algo por terminado.
 
 ## Estructura

@@ -15,6 +15,7 @@
     "test": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
     "test:e2e": "playwright test",
+    "test:export": "vitest run tests/export",
     "prebuild": "node scripts/copy-pdfjs.mjs && node scripts/copy-pyodide.mjs",
     "predev": "node scripts/copy-pdfjs.mjs && node scripts/copy-pyodide.mjs",
     "python:paquetes": "node scripts/python-paquetes.mjs"
@@ -42,6 +43,7 @@
     "cmdk": "^1.1.1",
     "dexie": "^4.4.7",
     "diff": "^10.0.1",
+    "docx": "^9.21.0",
     "fflate": "^0.8.4",
     "katex": "^0.18.10",
     "lucide-react": "^1.96.0",

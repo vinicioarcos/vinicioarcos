@@ -37,6 +37,9 @@ Navegador
 - `src/python/sandbox.ts` genera el documento aislado; `runner.ts` lo carga con `srcdoc`, le pasa código y archivos, y lo destruye al terminar. Se usa `srcdoc` porque Chrome impide a un marco aislado cargado por URL pedir recursos a localhost.
 - El resultado es un nodo `codeOutput` del documento, justo debajo del bloque: viaja con las versiones y las copias sin tablas nuevas.
 
+## Publicación
+- `src/publish/book.ts` reúne el manuscrito una vez (citas, numeraciones, avisos) y cada formato tiene su escritor. Todo ocurre en el navegador: el manuscrito no sale del equipo.
+
 ## Límites conocidos
 - Cada versión guarda el contenido completo, imágenes incluidas; no hay poda. Vigila el tamaño de la base de datos y de las copias (importación limitada a 20 MB).
 - Sin transacciones entre peticiones en modo Supabase: un movimiento que renumere varios hermanos puede quedar a medias si falla la red (no afecta al texto).

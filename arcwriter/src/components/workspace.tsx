@@ -1,8 +1,9 @@
 "use client";
-import { BookOpen, BrainCircuit, CalendarRange, Download, FolderOpen, LayoutDashboard, Library, Maximize2, Minimize2, PanelLeft, PanelRight, Search, Settings, Trash2 } from "lucide-react";
+import { BookOpen, BookUp, BrainCircuit, CalendarRange, Download, FolderOpen, LayoutDashboard, Library, Maximize2, Minimize2, PanelLeft, PanelRight, Search, Settings, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { format, loadAssets } from "@/citation/engine";
+import { Publish } from "@/components/publish";
 import { Group, Panel, Separator } from "react-resizable-panels";
 import { browserDrafts, createAutosaver, type SaveState } from "@/data/autosave";
 import { getRepository, supabase } from "@/data/client";
@@ -67,6 +68,7 @@ export function Workspace({ projectId }: { projectId: string }) {
   const [versionTick, setVersionTick] = useState(0);
   const [knowledge, setKnowledge] = useState<KnowledgeEntry[]>([]);
   const editorRef = useRef<TiptapEditor | null>(null);
+  const [publishing, setPublishing] = useState(false);
   const onEditor = useCallback((editor: TiptapEditor | null) => { editorRef.current = editor; }, []);
 
   const load = useCallback(async () => {
@@ -312,6 +314,12 @@ export function Workspace({ projectId }: { projectId: string }) {
     download(`${slug(project.title)}.arcwriter.zip`, toZip(json, data) as Uint8Array<ArrayBuffer>, "application/zip");
   }).catch((e: Error) => setError(e.message));
 
+  const bookSource = async () => {
+    await flushAll();
+    const repo = getRepository();
+    return { project, nodes: await repo.listNodes(projectId), references: await repo.listReferences(projectId) };
+  };
+
   const state = (node && states[node.id]) || (unsaved ? "dirty" : "saved");
   const paletteActions = [
     { label: "Nuevo capítulo", run: () => create("chapter", null) },
@@ -323,6 +331,7 @@ export function Workspace({ projectId }: { projectId: string }) {
     { label: "Datos del proyecto", run: () => setView("settings") },
     { label: "Cambiar tema", run: cycle },
     { label: "Modo sin distracciones", run: () => { setFocus(true); setView("manuscript"); } },
+    { label: "Publicar el libro (PDF, Word, EPUB, LaTeX)", run: () => setPublishing(true) },
     { label: "Exportar copia del proyecto", run: exportBackup },
   ];
   const nav = (v: View, label: string, Icon: typeof BookOpen) => (
@@ -346,10 +355,12 @@ export function Workspace({ projectId }: { projectId: string }) {
           {!supabase && <span className="chip" title="Los datos viven solo en este navegador. Exporta copias con regularidad.">Modo local</span>}
           <span className="tabular-nums whitespace-nowrap">{totalWords.toLocaleString("es")} palabras</span>
           <IconButton label="Buscar (Ctrl+K)" onClick={() => setPalette(true)}><Search size={16} /></IconButton>
+          <IconButton label="Publicar el libro" onClick={() => setPublishing(true)}><BookUp size={16} /></IconButton>
           <IconButton label="Exportar copia del proyecto" onClick={exportBackup}><Download size={16} /></IconButton>
           <ThemeButton />
         </header>
       )}
+      <Publish open={publishing} onClose={() => setPublishing(false)} load={bookSource} />
       {!focus && <Spine nodes={nodes} selected={selected} onSelect={select} />}
       {error && <p role="alert" className="border-b border-line px-4 py-1 text-danger">{error}</p>}
       <div className="flex min-h-0 flex-1">

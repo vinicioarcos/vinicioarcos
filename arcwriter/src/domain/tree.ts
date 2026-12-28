@@ -23,6 +23,12 @@ export function subtree(nodes: DocNode[], id: string): DocNode[] {
   return out;
 }
 
+/** Lo que entra en el libro: excluir un elemento excluye también lo que contiene. */
+export function compiled(nodes: DocNode[], parentId: string | null = null, depth = 0): { node: DocNode; depth: number }[] {
+  return childrenOf(nodes, parentId).filter((n) => n.includeInCompile)
+    .flatMap((node) => [{ node, depth }, ...compiled(nodes, node.id, depth + 1)]);
+}
+
 /** Recorrido en orden de lectura. */
 export function flatten(nodes: DocNode[], parentId: string | null = null, depth = 0): { node: DocNode; depth: number }[] {
   return childrenOf(nodes, parentId).flatMap((node) => [{ node, depth }, ...flatten(nodes, node.id, depth + 1)]);

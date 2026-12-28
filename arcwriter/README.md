@@ -1,6 +1,6 @@
 # ARCWriter Studio
 
-Entorno de escritura académica y editorial. **Estado: fases 1 a 4 de 6, todas con pendientes.** Lo que está y lo que falta se detalla en [ROADMAP.md](ROADMAP.md).
+Entorno de escritura académica y editorial. **Estado: fases 1 a 5 de 6, todas con pendientes.** Lo que está y lo que falta se detalla en [ROADMAP.md](ROADMAP.md).
 
 ## Qué hace hoy
 
@@ -19,6 +19,7 @@ Entorno de escritura académica y editorial. **Estado: fases 1 a 4 de 6, todas c
 - Base de conocimiento.
 - Python en el navegador (Pyodide), aislado y sin red: texto, tablas y gráficos guardados bajo el código que los produjo, con aviso si el código cambia.
 - Ecuaciones en bloque numeradas.
+- Publicación del libro en PDF (impresión), Word, EPUB y LaTeX, con portada, contenido, bibliografía y avisos de lo que conviene revisar.
 - Libro de demostración de econometría con datos sintéticos.
 
 ## Instalación
@@ -48,6 +49,19 @@ npm run python:paquetes
 - El código no tiene red. El límite es de 30 segundos una vez cargado Python.
 - El resultado indica la huella del código y de los archivos usados. El aviso de «código cambiado» compara solo el código: si cambias un archivo de datos, vuelve a ejecutar.
 - En Vercel, usa como *Build Command* `npm run python:paquetes && npm run build`.
+
+## Publicar el libro
+
+Botón **Publicar el libro** (o Ctrl+K).
+
+| Formato | Cómo usarlo | Ten en cuenta |
+|---|---|---|
+| PDF | Se abre el diálogo de impresión: elige «Guardar como PDF» | Los números de página requieren Chrome o Edge recientes; en «Más ajustes», desactiva encabezados del navegador |
+| Word | Ecuaciones nativas y editables, estilos de título | El índice es una lista sin números de página |
+| EPUB | Ecuaciones en MathML | Algunos lectores antiguos no muestran MathML |
+| LaTeX | Descomprime y ejecuta `xelatex main.tex` dos veces (en Overleaf, compilador XeLaTeX) | `fvextra` parte las líneas largas de código; viene en TeX Live completo |
+
+Revisa el código LaTeX antes de compilar un proyecto que te haya enviado otra persona.
 
 ## Con Supabase (cuentas y base de datos)
 
@@ -93,6 +107,12 @@ npm test
 
 ```bash
 npm run test:e2e
+```
+
+Los formatos de publicación se prueban abriéndolos con sus herramientas. Necesita XeLaTeX, LibreOffice (writer y math), `pdftotext`, Java y EPUBCheck:
+
+```bash
+EPUBCHECK_JAR=/ruta/epubcheck.jar npm run test:export
 ```
 
 La prueba contra Crossref consulta el servicio real y por eso es opcional:
@@ -145,6 +165,7 @@ Con Supabase, mantén activada la confirmación de correo y crea tu cuenta antes
 ## Atribuciones y licencias
 
 - Python: [Pyodide](https://pyodide.org), MPL-2.0; cada paquete descargado conserva su propia licencia.
+- Word: [docx](https://docx.js.org), MIT.
 - Lector PDF: [PDF.js](https://mozilla.github.io/pdf.js/), Apache-2.0. ZIP: fflate, MIT.
 - Citas: [citeproc-js](https://github.com/Juris-M/citeproc-js), © Frank Bennett, con licencia CPAL-1.0 o AGPL-1.0. Ambas imponen obligaciones (CPAL exige atribución visible, que la app muestra bajo la bibliografía). Revísalas antes de distribuir o comercializar.
 - Estilos y locales de `public/csl/`: [Citation Style Language](https://citationstyles.org), CC BY-SA 3.0.
