@@ -118,6 +118,12 @@ La credencial de Anthropic se obtiene de una cuenta de Claude Console (distinta 
 ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
 ```
 
+Con `AI_ALLOW_LOCAL=true`, arranca el servidor solo para tu equipo, o cualquiera de tu red podría gastar tu clave:
+
+```bash
+npm run dev -- -H 127.0.0.1
+```
+
 Con Supabase, mantén activada la confirmación de correo y crea tu cuenta antes de añadirla a `AI_ALLOWED_EMAILS`. Pon además un límite de gasto en la consola de Anthropic: el de la app es una estimación. El modelo por defecto, Claude Opus 5.6, requiere que la organización tenga retención de datos de 30 días.
 
 ## Atribuciones y licencias
