@@ -4,6 +4,8 @@ import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import { Bold, Highlighter, Italic, Link2, List, ListOrdered, Play, Plus, Square, Quote, Redo2, TextQuote, Undo2 } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import katex from "katex";
+import { ySyncPluginKey } from "@tiptap/y-tiptap";
+import type { Doc } from "yjs";
 import { Button, Dialog, IconButton, Menu } from "../ui";
 import { editorCommands } from "./commands";
 import type { CitationStore } from "./citation";
@@ -18,8 +20,10 @@ import type { PyFile } from "@/python/runner";
 type MathEdit = { kind: "inline" | "block"; latex: string; pos?: number };
 const MAX_IMAGE = 2 * 1024 * 1024;
 
-export default function Editor({ content, editable, onChange, citations, references, onReady, dataFiles }: {
-  content: JSONContent; editable: boolean; onChange(content: JSONContent): void;
+export default function Editor({ content, editable, onChange, citations, references, onReady, dataFiles, shared }: {
+  content: JSONContent; editable: boolean; onChange(content: JSONContent, remote: boolean): void;
+  /** Documento de Yjs cuando varias personas pueden editar. */
+  shared?: Doc;
   citations: CitationStore; references: Reference[]; onReady(editor: TiptapEditor | null): void;
   dataFiles(code: string): Promise<PyFile[]>;
 }) {
@@ -37,16 +41,18 @@ export default function Editor({ content, editable, onChange, citations, referen
   const editor = useEditor({
     immediatelyRender: false,
     editable,
-    content,
+    // Con documento compartido, el texto viene de él.
+    ...(shared ? {} : { content }),
     extensions: [
       ...baseExtensions(
         (kind, node, pos) => setMath({ kind, latex: node.attrs.latex, pos }),
         { store: citations, onClick: (items, pos) => setCite({ items, pos }) },
+        shared,
       ),
       slashMenu(commands),
     ],
     editorProps: { attributes: { class: "manuscript", "aria-label": "Texto del documento", spellcheck: "true" } },
-    onUpdate: ({ editor }) => onChange(editor.getJSON()),
+    onUpdate: ({ editor, transaction }) => onChange(editor.getJSON(), Boolean(transaction.getMeta(ySyncPluginKey)?.isChangeOrigin)),
   });
 
   useEffect(() => {

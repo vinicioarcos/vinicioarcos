@@ -1,9 +1,11 @@
 "use client";
-import { BookOpen, BookUp, BrainCircuit, CalendarRange, Download, FolderOpen, LayoutDashboard, Library, Maximize2, Minimize2, PanelLeft, PanelRight, Search, Settings, Trash2 } from "lucide-react";
+import { BookOpen, BookUp, BrainCircuit, CalendarRange, Download, FolderOpen, LayoutDashboard, Library, Maximize2, Minimize2, PanelLeft, PanelRight, Search, Settings, Trash2, Users } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { format, loadAssets } from "@/citation/engine";
 import { Publish } from "@/components/publish";
+import { Share } from "@/components/share";
+import { applyContent, browserOutbox, openSession, supabaseTransport, type Session } from "@/collab/session";
 import { Group, Panel, Separator } from "react-resizable-panels";
 import { browserDrafts, createAutosaver, type SaveState } from "@/data/autosave";
 import { getRepository, supabase } from "@/data/client";
@@ -69,6 +71,11 @@ export function Workspace({ projectId }: { projectId: string }) {
   const [knowledge, setKnowledge] = useState<KnowledgeEntry[]>([]);
   const editorRef = useRef<TiptapEditor | null>(null);
   const [publishing, setPublishing] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  /** Con cuentas, cada documento se edita como documento compartido. */
+  const sessions = useRef(new Map<string, Session>());
+  const [live, setLive] = useState<{ id: string; session: Session } | null>(null);
+  const writing = useRef(0);
   const onEditor = useCallback((editor: TiptapEditor | null) => { editorRef.current = editor; }, []);
 
   const load = useCallback(async () => {
@@ -91,7 +98,10 @@ export function Workspace({ projectId }: { projectId: string }) {
     return () => removeEventListener("beforeunload", warn);
   }, [unsaved]);
 
-  const flushAll = useCallback(() => Promise.all([...savers.current.values()].map((s) => s.flush())), []);
+  const flushAll = useCallback(async () => {
+    await Promise.all([...sessions.current.values()].map((s) => s.flush()));
+    await Promise.all([...savers.current.values()].map((s) => s.flush()));
+  }, []);
   useEffect(() => () => void flushAll(), [flushAll]);
 
   useEffect(() => {
@@ -135,6 +145,46 @@ export function Workspace({ projectId }: { projectId: string }) {
     // `citations` queda representado por citationKey.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [citationKey, references, style, language, citationStore]);
+
+  const openShared = useCallback((target: DocNode) => openSession(
+    supabaseTransport(supabase!, projectId, target.id), target.content, browserOutbox(target.id),
+    (s) => { if (s !== "saved") setStates((all) => ({ ...all, [target.id]: s })); },
+  ), [projectId]);
+
+  const openId = node?.id;
+  useEffect(() => {
+    if (!supabase || !openId) return;
+    const target = nodes.find((n) => n.id === openId)!;
+    let cancelled = false;
+    let opened: Session | undefined;
+    const map = sessions.current;
+    void openShared(target).then((session) => {
+      if (cancelled) return void session.close();
+      opened = session;
+      map.set(openId, session);
+      setLive({ id: openId, session });
+    }).catch((e: Error) => setError(`No se pudo abrir el documento compartido: ${e.message}`));
+    return () => {
+      cancelled = true;
+      if (!opened) return;
+      map.delete(openId);
+      void opened.close();
+    };
+    // Solo al cambiar de documento.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openId, openShared]);
+
+  // Lo que otras personas cambian en la estructura (capítulos, títulos, estados).
+  useEffect(() => {
+    if (!supabase) return;
+    const refresh = () => {
+      if (writing.current) return;
+      void getRepository().listNodes(projectId).then((list) => { if (!writing.current) setNodes(list); }).catch(() => {});
+    };
+    const timer = setInterval(refresh, 8000);
+    addEventListener("focus", refresh);
+    return () => { clearInterval(timer); removeEventListener("focus", refresh); };
+  }, [projectId]);
 
   async function saveReferences(refs: Reference[]) {
     await getRepository().putReferences(refs);
@@ -181,20 +231,50 @@ export function Workspace({ projectId }: { projectId: string }) {
     setGeneration((g) => g + 1);
   }
 
+  /** Cambia el texto desde fuera del editor. En compartido se combina con lo que otros escriben. */
+  async function changeContent(current: DocNode, change: (content: DocNode["content"]) => DocNode["content"]) {
+    if (!supabase) return replaceContent(current, change(current.content));
+    const open = sessions.current.get(current.id);
+    const session = open ?? await openShared(current);
+    await session.pull();
+    applyContent(session.doc, change(session.content()));
+    await session.flush();
+    const content = session.content();
+    const saved = await saveLatest(current.id, content, countWords(content), current.revision);
+    if (!open) await session.close();
+    if (saved.ok) setNodes((list) => list.map((n) => (n.id === current.id ? { ...n, content, wordCount: countWords(content), revision: saved.revision } : n)));
+    savers.current.delete(current.id);
+  }
+
+  /** La instantánea guardada siempre es la más reciente: si otro guardó antes, se repite sobre su revisión. */
+  async function saveLatest(id: string, content: DocNode["content"], words: number, revision: number) {
+    const repo = getRepository();
+    const session = sessions.current.get(id);
+    await session?.flush();
+    await session?.pull();
+    const merged = session?.content() ?? content;
+    let result = await repo.saveContent(id, merged, session ? countWords(merged) : words, revision);
+    for (let i = 0; !result.ok && i < 5; i++) result = await repo.saveContent(id, merged, countWords(merged), result.current.revision);
+    return result;
+  }
+
   async function restoreVersion(version: DocVersion) {
     const current = await storedNode(version.nodeId);
     await addVersion(current, "restore");
-    await replaceContent(current, version.content);
+    await changeContent(current, () => version.content);
   }
 
   async function insertQuote(nodeId: string, quote: string, referenceId: string, page: string) {
     const current = await storedNode(nodeId);
     await addVersion(current, "auto");
-    const body = current.content.content ?? [];
-    await replaceContent(current, { ...current.content, content: [...body, quoteBlock(quote, referenceId, page)] });
+    await changeContent(current, (doc) => ({ ...doc, content: [...(doc.content ?? []), quoteBlock(quote, referenceId, page)] }));
   }
 
-  function edit(target: DocNode, content: DocNode["content"]) {
+  function edit(target: DocNode, content: DocNode["content"], remote = false) {
+    if (remote) {
+      setLiveCitations((m) => new Map(m).set(target.id, citationsIn(content, target.id)));
+      return;
+    }
     // Antes del primer cambio (y luego cada 10 min) se conserva el texto guardado.
     if (Date.now() - (lastAuto.current.get(target.id) ?? 0) > 600_000 && target.wordCount > 0) {
       lastAuto.current.set(target.id, Date.now());
@@ -209,12 +289,15 @@ export function Workspace({ projectId }: { projectId: string }) {
   /** Cambios de estructura: se ven al instante; si fallan, se recarga lo guardado. */
   async function persist(change: (list: DocNode[]) => DocNode[], write: () => Promise<void>) {
     setNodes(change);
+    writing.current++;
     try {
       await write();
       setError("");
     } catch (e) {
       setError((e as Error).message);
       await load().catch(() => {});
+    } finally {
+      writing.current--;
     }
   }
   const patch = (patches: Patch[]) => {
@@ -247,7 +330,9 @@ export function Workspace({ projectId }: { projectId: string }) {
     if (!saver) {
       counts.current.set(target.id, target.wordCount);
       saver = createAutosaver({
-        repo: getRepository(), drafts: browserDrafts, node: target,
+        // En compartido, los cambios sin enviar los guarda la bandeja de salida de la sesión.
+        repo: supabase ? { saveContent: saveLatest } : getRepository(),
+        drafts: supabase ? { get: () => null, set: () => {}, remove: () => {} } : browserDrafts, node: target,
         onState: (s) => setStates((all) => ({ ...all, [target.id]: s })),
         onSaved: (content, wordCount, revision) => {
           setNodes((list) => list.map((n) => (n.id === target.id ? { ...n, content, wordCount, revision } : n)));
@@ -266,10 +351,10 @@ export function Workspace({ projectId }: { projectId: string }) {
   }
 
   // Recuperación: un borrador local que no llegó a guardarse tiene prioridad.
-  const draft = node ? browserDrafts.get(node.id) : null;
+  const draft = node && !supabase ? browserDrafts.get(node.id) : null;
   const initialContent = draft?.content ?? node?.content;
   useEffect(() => {
-    if (!node) return;
+    if (!node || supabase) return;
     const pending = browserDrafts.get(node.id);
     if (!pending || savers.current.has(node.id)) return;
     if (JSON.stringify(pending.content) === JSON.stringify(node.content)) browserDrafts.remove(node.id);
@@ -339,8 +424,9 @@ export function Workspace({ projectId }: { projectId: string }) {
       <Icon size={18} />
     </button>
   );
-  const editorArea = node ? (
-    <Editor key={`${node.id}:${generation}`} content={initialContent!} editable onChange={(c) => edit(node, c)}
+  const shared = supabase && live?.id === node?.id ? live?.session.doc : undefined;
+  const editorArea = node && supabase && !shared ? <p role="status" className="p-10 text-muted">Abriendo documento…</p> : node ? (
+    <Editor key={`${node.id}:${generation}`} content={initialContent!} editable shared={shared} onChange={(c, remote) => edit(node, c, remote)}
       citations={citationStore} references={references} onReady={onEditor} dataFiles={dataFiles} />
   ) : <p className="p-10 text-muted">Elige un elemento del manuscrito o crea uno con el botón +.</p>;
 
@@ -355,11 +441,13 @@ export function Workspace({ projectId }: { projectId: string }) {
           {!supabase && <span className="chip" title="Los datos viven solo en este navegador. Exporta copias con regularidad.">Modo local</span>}
           <span className="tabular-nums whitespace-nowrap">{totalWords.toLocaleString("es")} palabras</span>
           <IconButton label="Buscar (Ctrl+K)" onClick={() => setPalette(true)}><Search size={16} /></IconButton>
+          {supabase && <IconButton label="Compartir" onClick={() => setSharing(true)}><Users size={16} /></IconButton>}
           <IconButton label="Publicar el libro" onClick={() => setPublishing(true)}><BookUp size={16} /></IconButton>
           <IconButton label="Exportar copia del proyecto" onClick={exportBackup}><Download size={16} /></IconButton>
           <ThemeButton />
         </header>
       )}
+      {sharing && <Share projectId={projectId} onClose={() => setSharing(false)} />}
       <Publish open={publishing} onClose={() => setPublishing(false)} load={bookSource} />
       {!focus && <Spine nodes={nodes} selected={selected} onSelect={select} />}
       {error && <p role="alert" className="border-b border-line px-4 py-1 text-danger">{error}</p>}

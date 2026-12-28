@@ -1,3 +1,5 @@
+import Collaboration from "@tiptap/extension-collaboration";
+import type { Doc } from "yjs";
 import Highlight from "@tiptap/extension-highlight";
 import Image from "@tiptap/extension-image";
 import { Mathematics } from "@tiptap/extension-mathematics";
@@ -13,9 +15,12 @@ import type { CiteItem } from "@/domain/citations";
 export function baseExtensions(
   onMath?: (kind: "inline" | "block", node: PMNode, pos: number) => void,
   citations?: { store: CitationStore; onClick(items: CiteItem[], pos: number): void },
+  shared?: Doc,
 ) {
   return [
-    StarterKit.configure({ link: { openOnClick: false, protocols: ["http", "https", "mailto"] } }),
+    // En edición compartida, deshacer solo revierte lo propio: lo gestiona la colaboración.
+    StarterKit.configure({ link: { openOnClick: false, protocols: ["http", "https", "mailto"] }, ...(shared ? { undoRedo: false as const } : {}) }),
+    ...(shared ? [Collaboration.configure({ document: shared })] : []),
     Highlight,
     Image.configure({ allowBase64: true }),
     TableKit.configure({ table: { resizable: true } }),

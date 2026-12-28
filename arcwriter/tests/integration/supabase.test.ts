@@ -85,6 +85,33 @@ describe.skipIf(!url || !key)("Supabase: persistencia y RLS", () => {
     await repo.addWriting(project.id, "2026-12-27", 5, 10);
     expect(await repo.listWriting(project.id)).toEqual([{ projectId: project.id, day: "2026-12-27", words: 15, seconds: 40 }]);
   });
+
+  it("compartir: solo el propietario invita y el editor no puede ampliar sus permisos", async () => {
+    const owner = supabaseRepository(ana.client);
+    const shared = makeProject("Compartido");
+    const list = starterNodes(shared.id);
+    await owner.createProject(shared, list);
+    const node = list[0]!.id;
+    const update = { node_id: node, project_id: shared.id, data: "AAA=" };
+    const { data: user } = await beto.client.auth.getUser();
+
+    expect((await beto.client.rpc("share_project", { pid: shared.id, invitee: user.user!.email, member_role: "coauthor" })).error).not.toBeNull();
+    expect((await beto.client.from("collab_updates").insert(update)).error).not.toBeNull();
+    expect((await beto.client.rpc("list_members", { pid: shared.id })).data).toEqual([]);
+
+    expect((await ana.client.rpc("share_project", { pid: shared.id, invitee: user.user!.email, member_role: "owner" })).error).not.toBeNull();
+    expect((await ana.client.rpc("share_project", { pid: shared.id, invitee: user.user!.email, member_role: "editor" })).error).toBeNull();
+    expect(await supabaseRepository(beto.client).listNodes(shared.id)).toHaveLength(list.length);
+    expect((await beto.client.from("collab_updates").insert(update)).error).toBeNull();
+    expect((await beto.client.from("collab_updates").insert({ ...update, created_by: ana.id })).error).not.toBeNull();
+    expect((await beto.client.from("collab_updates").delete().eq("node_id", node).select()).error).not.toBeNull();
+    expect((await beto.client.rpc("share_project", { pid: shared.id, invitee: user.user!.email, member_role: "coauthor" })).error).not.toBeNull();
+    expect((await beto.client.from("project_members").update({ role: "owner" }).eq("project_id", shared.id).select()).data).toEqual([]);
+
+    await ana.client.from("project_members").delete().eq("project_id", shared.id).eq("user_id", beto.id);
+    expect(await supabaseRepository(beto.client).listNodes(shared.id)).toEqual([]);
+    expect((await beto.client.from("collab_updates").select("id").eq("node_id", node)).data).toEqual([]);
+  });
 });
 
 describe.skipIf(!url || !key)("Supabase: referencias y versiones", () => {
@@ -165,4 +192,5 @@ describe.skipIf(!url || !key)("Supabase: conocimiento y gasto de IA", () => {
     expect((await ana.client.from("ai_usage").select("cost_usd")).data).toEqual([{ cost_usd: 0.5 }]);
     expect((await beto.client.from("ai_usage").select("*")).data).toEqual([]);
   });
+
 });

@@ -1,5 +1,5 @@
 import { makePdf } from "../fixtures/pdf";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 test("cuenta, escritura persistente en Supabase y cierre de sesión", async ({ page }) => {
   const errors: string[] = [];
@@ -66,4 +66,75 @@ test("una cuenta autorizada usa el asistente y queda registrado el gasto", async
   await page.getByRole("button", { name: "Enviar a Claude" }).click();
   await expect(page.getByText("Respuesta simulada")).toBeVisible();
   await expect(page.getByText(/Gasto del mes: \$0\.01/)).toBeVisible();
+});
+
+async function signUp(page: Page, email: string) {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Crear una cuenta nueva" }).click();
+  await page.getByLabel("Correo").fill(email);
+  await page.getByLabel("Contraseña").fill("clave-de-prueba-123");
+  await page.getByRole("button", { name: "Crear cuenta", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Cerrar sesión" })).toBeVisible();
+}
+
+test("dos personas escriben a la vez sin perder nada", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const [ana, beto] = [await (await browser.newContext()).newPage(), await (await browser.newContext()).newPage()];
+  const errors: string[] = [];
+  for (const page of [ana, beto]) page.on("pageerror", (e) => errors.push(e.message));
+  const id = Date.now();
+  await signUp(beto, `beto-${id}@example.com`);
+  await signUp(ana, `ana-${id}@example.com`);
+  await ana.getByRole("button", { name: "Nuevo proyecto" }).click();
+  await ana.getByLabel("Título", { exact: true }).fill("Libro a cuatro manos");
+  await ana.getByRole("button", { name: "Crear proyecto" }).click();
+  const editorOf = (page: Page) => page.getByRole("textbox", { name: "Texto del documento" });
+  await editorOf(ana).click();
+  await ana.keyboard.type("Primer párrafo");
+  await ana.keyboard.press("Enter");
+  await ana.keyboard.type("Segundo párrafo");
+  await expect(ana.locator(".save-state")).toHaveText("Guardado");
+
+  await ana.getByRole("button", { name: "Compartir" }).click();
+  await ana.getByLabel("Correo de la persona").fill("nadie@example.com");
+  await ana.getByRole("button", { name: "Dar acceso" }).click();
+  await expect(ana.getByRole("dialog").getByRole("alert")).toContainText("no hay una cuenta");
+  await ana.getByLabel("Correo de la persona").fill(`beto-${id}@example.com`);
+  await ana.getByRole("button", { name: "Dar acceso" }).click();
+  await expect(ana.getByRole("list", { name: "Personas con acceso" }).getByRole("listitem")).toHaveCount(2);
+  await ana.getByRole("button", { name: "Cerrar" }).click();
+
+  await beto.reload();
+  await beto.getByRole("link", { name: /Libro a cuatro manos/ }).click();
+  await expect(editorOf(beto)).toContainText("Segundo párrafo");
+
+  // Escriben al mismo tiempo en párrafos distintos.
+  await editorOf(ana).locator("p").first().click();
+  await ana.keyboard.press("End");
+  await editorOf(beto).locator("p").nth(1).click();
+  await beto.keyboard.press("End");
+  await Promise.all([ana.keyboard.type(" escrito por Ana", { delay: 40 }), beto.keyboard.type(" escrito por Beto", { delay: 40 })]);
+  for (const page of [ana, beto]) {
+    await expect(editorOf(page).locator("p").first()).toHaveText("Primer párrafo escrito por Ana");
+    await expect(editorOf(page).locator("p").nth(1)).toHaveText("Segundo párrafo escrito por Beto");
+  }
+
+  // Sin red: lo escrito se conserva y llega al volver.
+  await beto.context().setOffline(true);
+  await beto.keyboard.type(" sin conexión");
+  await editorOf(ana).locator("p").first().click();
+  await ana.keyboard.press("End");
+  await ana.keyboard.type(" mientras tanto");
+  await beto.context().setOffline(false);
+  for (const page of [ana, beto]) {
+    await expect(editorOf(page)).toContainText("Beto sin conexión", { timeout: 30_000 });
+    await expect(editorOf(page)).toContainText("Ana mientras tanto", { timeout: 30_000 });
+  }
+
+  // La estructura también llega, y al recargar no se duplica ni falta texto.
+  await expect(beto.locator(".save-state")).toHaveText("Guardado", { timeout: 30_000 });
+  await ana.reload();
+  await expect(editorOf(ana).locator("p")).toHaveCount(2);
+  await expect(editorOf(ana)).toContainText("Beto sin conexión");
+  expect(errors).toEqual([]);
 });

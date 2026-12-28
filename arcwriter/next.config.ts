@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const connect = ["'self'", "https://api.crossref.org", ...(supabaseUrl ? [new URL(supabaseUrl).origin] : [])].join(" ");
+const connect = ["'self'", "https://api.crossref.org", // El mismo servidor por HTTP y por WebSocket (avisos de la edición compartida).
+  ...(supabaseUrl ? [new URL(supabaseUrl).origin, new URL(supabaseUrl).origin.replace(/^http/, "ws")] : [])].join(" ");
 const dev = process.env.NODE_ENV !== "production";
 const csp = [
   "default-src 'self'",
