@@ -27,6 +27,10 @@ const config: NextConfig = {
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
     ],
+  }, {
+    // El marco aislado tiene origen opaco: necesita CORS para cargar el motor (archivos públicos).
+    source: "/pyodide/:path*",
+    headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
   }],
 };
 export default config;

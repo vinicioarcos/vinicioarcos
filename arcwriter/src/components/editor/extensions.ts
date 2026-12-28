@@ -6,6 +6,7 @@ import { Placeholder } from "@tiptap/extensions";
 import StarterKit from "@tiptap/starter-kit";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { AcademicBlock } from "./academic-block";
+import { CodeOutput } from "./code-output";
 import { BibliographyNode, CitationNode, type CitationStore } from "./citation";
 import type { CiteItem } from "@/domain/citations";
 
@@ -24,6 +25,7 @@ export function baseExtensions(
       blockOptions: { onClick: (node, pos) => onMath?.("block", node, pos) },
     }),
     AcademicBlock,
+    CodeOutput,
     CitationNode.configure({ store: citations?.store, onClick: citations?.onClick }),
     BibliographyNode.configure({ store: citations?.store }),
     Placeholder.configure({ placeholder: "Escribe, o pulsa / para insertar un bloque" }),

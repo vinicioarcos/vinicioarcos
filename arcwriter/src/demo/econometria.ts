@@ -71,7 +71,17 @@ const chapters: Chapter[] = [
     block("metodologia", p("La identificación descansa en el supuesto de tendencias paralelas, que debe argumentarse y examinarse.")),
   ] },
   { title: "Aplicaciones económicas con Python", synopsis: "Flujo reproducible de principio a fin.", status: "pendiente", body: [
-    block("actividad", p("Reproduce la Tabla 1 y documenta la versión de cada biblioteca utilizada.")),
+    p("El ejemplo usa datos sintéticos, generados por el propio código: no describen ninguna economía real. Coloca el cursor en el bloque y pulsa Ejecutar."),
+    code(`import random, statistics
+
+random.seed(2024)  # datos SINTÉTICOS, reproducibles
+educacion = [random.randint(6, 20) for _ in range(500)]
+log_salario = [1.2 + 0.08 * x + random.gauss(0, 0.3) for x in educacion]
+
+ajuste = statistics.linear_regression(educacion, log_salario)
+print(f"Retorno estimado de un año de educación: {ajuste.slope:.4f} (valor verdadero 0.08)")
+print(f"Constante: {ajuste.intercept:.4f}")`),
+    block("actividad", p("Cambia la semilla y el tamaño de la muestra. ¿Cuánto varía la estimación?")),
   ] },
   { title: "Referencias bibliográficas", synopsis: "Obras de consulta.", status: "borrador", kind: "references", body: [
     block("advertencia", p("Las referencias de este libro de demostración se escribieron a mano. Contrástalas con su fuente antes de citarlas.")),

@@ -23,7 +23,7 @@ export interface Caller { id: string; db: SupabaseClient | null }
 export async function authorize(req: Request): Promise<Caller> {
   if (process.env.AI_ENABLED !== "true") throw new Refused("La IA no está activada en el servidor (AI_ENABLED).", 503);
   const origin = req.headers.get("origin");
-  if (origin && new URL(origin).host !== req.headers.get("host")) throw new Refused("Origen no permitido.", 403);
+  if (origin && (!URL.canParse(origin) || new URL(origin).host !== req.headers.get("host"))) throw new Refused("Origen no permitido.", 403);
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) {

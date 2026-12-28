@@ -134,7 +134,7 @@ body { background: var(--desk); color: var(--ink); font: 13.5px/1.45 var(--font-
 .textLayer ::selection { background: rgb(29 79 139 / .3); }
 
 /* Manuscrito */
-.manuscript { max-width: 68ch; min-height: 100%; margin: 0 auto; padding: 36px 28px 30vh; font: 18px/1.65 var(--font-serif); outline: none; counter-reset: definicion teorema hipotesis ejemplo ejercicio; }
+.manuscript { max-width: 68ch; min-height: 100%; margin: 0 auto; padding: 36px 28px 30vh; font: 18px/1.65 var(--font-serif); outline: none; counter-reset: definicion teorema hipotesis ejemplo ejercicio ecuacion; }
 .manuscript > * + * { margin-top: .8em; }
 .manuscript h1 { font-size: 1.75em; line-height: 1.2; font-weight: 700; margin-top: 1.4em; }
 .manuscript h2 { font-size: 1.35em; line-height: 1.25; font-weight: 650; margin-top: 1.3em; }
@@ -172,4 +172,18 @@ body { background: var(--desk); color: var(--ink); font: 13.5px/1.45 var(--font-
 .manuscript [data-academic="ejercicio"]::before { content: "Ejercicio " counter(ejercicio); }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+/* Ecuaciones en bloque numeradas por documento. */
+.manuscript [data-type="block-math"] { position: relative; counter-increment: ecuacion; padding-inline: 2.5em; }
+.manuscript [data-type="block-math"]::after { content: "(" counter(ecuacion) ")"; position: absolute; right: 0; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: .85em; }
+
+.code-output { margin: -8px 0 20px; border-left: 3px solid var(--line); padding: 4px 14px; font-size: 14px; }
+.code-output-meta { font: 12px var(--font-sans); color: var(--muted); }
+.manuscript .code-output pre { background: none; padding: 4px 0; white-space: pre-wrap; max-height: 320px; overflow: auto; }
+.manuscript .code-output-error { color: var(--danger); }
+.code-output img { max-width: 100%; background: #fff; }
+.code-output table { border-collapse: collapse; display: block; overflow-x: auto; }
+.code-output th, .code-output td { border: 1px solid var(--line); padding: 2px 8px; text-align: right; }
+.stale > .code-output, .code-output.stale { opacity: .65; }
+.stale::before { content: "El código cambió desde que se obtuvo este resultado. Ejecútalo de nuevo."; display: block; font: 600 12px var(--font-sans); color: var(--danger); }
+
 @media (max-width: 640px) { .topbar { gap: 8px; } .manuscript { padding-inline: 16px; font-size: 17px; } }

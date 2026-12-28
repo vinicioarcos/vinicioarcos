@@ -8,7 +8,7 @@ import { browserDrafts, createAutosaver, type SaveState } from "@/data/autosave"
 import { getRepository, supabase } from "@/data/client";
 import { dayKey } from "@/domain/activity";
 import { toBackup, toZip } from "@/domain/backup";
-import { isLink, quoteBlock } from "@/domain/library";
+import { extension, isLink, quoteBlock } from "@/domain/library";
 import { citationsIn, manuscriptCitations, type Citation } from "@/domain/citations";
 import { makeNode, newId } from "@/domain/factory";
 import { alive, duplicate, flatten, move, nextPosition, restore, trash, trashRoots, type Patch } from "@/domain/tree";
@@ -138,6 +138,14 @@ export function Workspace({ projectId }: { projectId: string }) {
     await getRepository().putReferences(refs);
     setReferences((list) => [...list.filter((r) => !refs.some((n) => n.id === r.id)), ...refs]);
   }
+
+  /** Archivos de datos de la biblioteca que el código menciona por su nombre. */
+  const dataFiles = useCallback(async (code: string) => {
+    const repo = getRepository();
+    const files = (await repo.listFiles(projectId))
+      .filter((f) => !f.deletedAt && !isLink(f) && ["csv", "tsv", "txt", "json", "xlsx"].includes(extension(f.name)) && code.includes(f.name));
+    return Promise.all(files.map(async (f) => ({ name: f.name, data: new Uint8Array(await (await repo.getFileData(f)).arrayBuffer()) })));
+  }, [projectId]);
 
   async function saveKnowledge(entry: KnowledgeEntry) {
     await getRepository().putKnowledge([entry]);
@@ -324,7 +332,7 @@ export function Workspace({ projectId }: { projectId: string }) {
   );
   const editorArea = node ? (
     <Editor key={`${node.id}:${generation}`} content={initialContent!} editable onChange={(c) => edit(node, c)}
-      citations={citationStore} references={references} onReady={onEditor} />
+      citations={citationStore} references={references} onReady={onEditor} dataFiles={dataFiles} />
   ) : <p className="p-10 text-muted">Elige un elemento del manuscrito o crea uno con el botón +.</p>;
 
   return (

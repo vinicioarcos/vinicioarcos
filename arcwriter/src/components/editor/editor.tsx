@@ -1,8 +1,8 @@
 "use client";
 import type { Editor as TiptapEditor, JSONContent } from "@tiptap/core";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
-import { Bold, Highlighter, Italic, Link2, List, ListOrdered, Plus, Quote, Redo2, TextQuote, Undo2 } from "lucide-react";
-import { useEffect, useId, useMemo, useState } from "react";
+import { Bold, Highlighter, Italic, Link2, List, ListOrdered, Play, Plus, Square, Quote, Redo2, TextQuote, Undo2 } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import katex from "katex";
 import { Button, Dialog, IconButton, Menu } from "../ui";
 import { editorCommands } from "./commands";
@@ -12,13 +12,16 @@ import { baseExtensions } from "./extensions";
 import type { CiteItem } from "@/domain/citations";
 import type { Reference } from "@/domain/types";
 import { slashMenu } from "./slash";
+import { runBlock } from "./run-code";
+import type { PyFile } from "@/python/runner";
 
 type MathEdit = { kind: "inline" | "block"; latex: string; pos?: number };
 const MAX_IMAGE = 2 * 1024 * 1024;
 
-export default function Editor({ content, editable, onChange, citations, references, onReady }: {
+export default function Editor({ content, editable, onChange, citations, references, onReady, dataFiles }: {
   content: JSONContent; editable: boolean; onChange(content: JSONContent): void;
   citations: CitationStore; references: Reference[]; onReady(editor: TiptapEditor | null): void;
+  dataFiles(code: string): Promise<PyFile[]>;
 }) {
   const [cite, setCite] = useState<{ items: CiteItem[]; pos?: number } | null>(null);
   const [math, setMath] = useState<MathEdit | null>(null);
@@ -60,6 +63,22 @@ export default function Editor({ content, editable, onChange, citations, referen
       code: editor.isActive("codeBlock") ? (editor.getAttributes("codeBlock").language as string) || "python" : null,
     }),
   });
+  const [running, setRunning] = useState("");
+  const abort = useRef<AbortController | null>(null);
+  useEffect(() => () => abort.current?.abort(), []);
+  async function run() {
+    if (!editor || running) return;
+    setNotice("");
+    setRunning("Cargando Python…");
+    abort.current = new AbortController();
+    try {
+      setNotice(await runBlock(editor, dataFiles, abort.current.signal, () => setRunning("Ejecutando…")));
+    } catch (e) {
+      setNotice(`No se pudo ejecutar: ${(e as Error).message}`);
+    }
+    setRunning("");
+  }
+
   if (!editor) return <p className="p-8 text-muted">Abriendo documento…</p>;
   const chain = () => editor.chain().focus();
 
@@ -110,7 +129,13 @@ export default function Editor({ content, editable, onChange, citations, referen
   );
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="flex h-full min-h-0 flex-col" onKeyDownCapture={(e) => {
+      if (editable && e.key === "Enter" && (e.ctrlKey || e.metaKey) && active?.code === "python") {
+        e.preventDefault();
+        e.stopPropagation();
+        void run();
+      }
+    }}>
       {editable && (
         <div className="toolbar" role="toolbar" aria-label="Formato">
           <Menu
@@ -147,8 +172,15 @@ export default function Editor({ content, editable, onChange, citations, referen
                 onChange={(e) => chain().updateAttributes("codeBlock", { language: e.target.value }).run()}>
                 {["python", "r", "julia", "stata", "sql", "latex", "markdown"].map((l) => <option key={l}>{l}</option>)}
               </select>
-              solo edición, no se ejecuta
             </label>
+          )}
+          {active?.code === "python" && !running && <Button variant="outline" onMouseDown={(e) => e.preventDefault()} onClick={() => void run()}><Play size={14} /> Ejecutar (Ctrl+Intro)</Button>}
+          {active?.code && active.code !== "python" && <span className="text-xs text-muted">solo edición, no se ejecuta</span>}
+          {running && (
+            <>
+              <span role="status" className="text-xs text-muted">{running}</span>
+              <Button onClick={() => abort.current?.abort()}><Square size={13} /> Detener</Button>
+            </>
           )}
         </div>
       )}
