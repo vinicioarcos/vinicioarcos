@@ -28,6 +28,11 @@ Navegador
 - Las etiquetas y la bibliografía se calculan al vuelo sobre todo el manuscrito en orden de lectura (`src/citation/engine.ts`) con los CSL de `public/csl`.
 - Antes del primer cambio de un texto, y como mucho cada 10 minutos, se guarda una versión automática. Restaurar guarda antes el texto actual.
 
+## Asistente de IA
+- El navegador reúne y ordena los fragmentos (`src/ai`); `/api/ai` autoriza, comprueba el presupuesto y retransmite la respuesta en NDJSON (`src/server/ai.ts`).
+- Las fuentes viajan como documentos con citas activadas: la referencia a cada pasaje la da la API, no el texto generado.
+- Las citas y ecuaciones de la selección viajan como marcas ⟦n⟧; si la propuesta las pierde, no se puede sustituir.
+
 ## Límites conocidos
 - Cada versión guarda el contenido completo, imágenes incluidas; no hay poda. Vigila el tamaño de la base de datos y de las copias (importación limitada a 20 MB).
 - Sin transacciones entre peticiones en modo Supabase: un movimiento que renumere varios hermanos puede quedar a medias si falla la red (no afecta al texto).

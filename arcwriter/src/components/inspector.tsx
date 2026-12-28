@@ -5,8 +5,8 @@ import { subtreeWords } from "@/domain/tree";
 import { estimatedPages, plainText } from "@/domain/words";
 import { Field } from "./ui";
 
-export function Inspector({ node, nodes, editable, onPatch, history }:
-  { node: DocNode; nodes: DocNode[]; editable: boolean; onPatch(patch: NodePatch): void; history: React.ReactNode }) {
+export function Inspector({ node, nodes, editable, onPatch, history, assistant }:
+  { node: DocNode; nodes: DocNode[]; editable: boolean; onPatch(patch: NodePatch): void; history: React.ReactNode; assistant: React.ReactNode }) {
   const text = plainText(node.content);
   const total = subtreeWords(nodes, node.id);
   const stats: [string, string | number][] = [
@@ -27,11 +27,13 @@ export function Inspector({ node, nodes, editable, onPatch, history }:
   return (
     <Tabs.Root defaultValue="props" className="flex h-full flex-col" aria-label="Inspector">
       <Tabs.List className="tabs" aria-label="Secciones del inspector">
-        {[["props", "Propiedades"], ["synopsis", "Sinopsis"], ["notes", "Notas"], ["stats", "Cifras"], ["history", "Historial"]].map(([v, l]) => (
+        {[["props", "Propiedades"], ["synopsis", "Sinopsis"], ["notes", "Notas"], ["stats", "Cifras"], ["history", "Historial"], ["ai", "Asistente"]].map(([v, l]) => (
           <Tabs.Trigger key={v} value={v!} className="tab">{l}</Tabs.Trigger>
         ))}
       </Tabs.List>
       <div className="min-h-0 flex-1 overflow-auto p-3">
+        {/* Siempre montado: cambiar de pestaña no descarta una propuesta. */}
+        <Tabs.Content value="ai" forceMount className="data-[state=inactive]:hidden">{assistant}</Tabs.Content>
         <Tabs.Content value="props" className="grid gap-3">
           <Field label="Tipo">
             <select className="input" disabled={!editable} value={node.kind} onChange={(e) => onPatch({ kind: e.target.value as NodeKind })}>

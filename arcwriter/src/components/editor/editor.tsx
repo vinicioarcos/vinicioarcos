@@ -1,8 +1,8 @@
 "use client";
-import type { JSONContent } from "@tiptap/core";
+import type { Editor as TiptapEditor, JSONContent } from "@tiptap/core";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import { Bold, Highlighter, Italic, Link2, List, ListOrdered, Plus, Quote, Redo2, TextQuote, Undo2 } from "lucide-react";
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import katex from "katex";
 import { Button, Dialog, IconButton, Menu } from "../ui";
 import { editorCommands } from "./commands";
@@ -16,9 +16,9 @@ import { slashMenu } from "./slash";
 type MathEdit = { kind: "inline" | "block"; latex: string; pos?: number };
 const MAX_IMAGE = 2 * 1024 * 1024;
 
-export default function Editor({ content, editable, onChange, citations, references }: {
+export default function Editor({ content, editable, onChange, citations, references, onReady }: {
   content: JSONContent; editable: boolean; onChange(content: JSONContent): void;
-  citations: CitationStore; references: Reference[];
+  citations: CitationStore; references: Reference[]; onReady(editor: TiptapEditor | null): void;
 }) {
   const [cite, setCite] = useState<{ items: CiteItem[]; pos?: number } | null>(null);
   const [math, setMath] = useState<MathEdit | null>(null);
@@ -45,6 +45,11 @@ export default function Editor({ content, editable, onChange, citations, referen
     editorProps: { attributes: { class: "manuscript", "aria-label": "Texto del documento", spellcheck: "true" } },
     onUpdate: ({ editor }) => onChange(editor.getJSON()),
   });
+
+  useEffect(() => {
+    onReady(editor);
+    return () => onReady(null);
+  }, [editor, onReady]);
 
   const active = useEditorState({
     editor,

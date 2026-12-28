@@ -2,6 +2,7 @@
  * Requiere Supabase local: `npx supabase start`.
  * Variables: SUPABASE_URL y SUPABASE_ANON_KEY (ver `npx supabase status`).
  */
+import { makeEntry } from "@/domain/knowledge";
 import { makeAnnotation, makeFile } from "@/domain/library";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -139,5 +140,29 @@ describe.skipIf(!url || !key)("Supabase: biblioteca", () => {
     expect(await repo.listFiles(project.id)).toEqual([]);
     expect(await repo.listAnnotations(project.id)).toEqual([]);
     await expect(repo.getFileData(file)).rejects.toThrow();
+  });
+});
+
+describe.skipIf(!url || !key)("Supabase: conocimiento y gasto de IA", () => {
+  it("aísla el conocimiento y no deja editar ni borrar el gasto", async () => {
+    const [ana, beto] = await Promise.all([signUp(), signUp()]);
+    const repo = supabaseRepository(ana.client);
+    const project = makeProject("Con IA");
+    const nodes = starterNodes(project.id);
+    await repo.createProject(project, nodes);
+    const entry = makeEntry(project.id, "concept", "Capital humano", "definición");
+    await repo.putKnowledge([entry]);
+    expect(await repo.listKnowledge(project.id)).toMatchObject([{ title: "Capital humano" }]);
+    expect(await supabaseRepository(beto.client).listKnowledge(project.id)).toEqual([]);
+    await repo.addVersions([{ id: newId(), projectId: project.id, nodeId: nodes[0]!.id, content: { type: "doc" }, wordCount: 0, label: "", origin: "ai", createdAt: new Date().toISOString() }]);
+
+    const row = { agent: "escritor", model: "claude-opus-5-6", input_tokens: 1, output_tokens: 1, cost_usd: 0.5 };
+    expect((await ana.client.from("ai_usage").insert(row)).error).toBeNull();
+    expect((await ana.client.from("ai_usage").insert({ ...row, cost_usd: -5 })).error).not.toBeNull();
+    expect((await ana.client.from("ai_usage").insert({ ...row, created_at: "2000-01-01" })).error).not.toBeNull();
+    await ana.client.from("ai_usage").update({ cost_usd: 0 }).eq("agent", "escritor");
+    await ana.client.from("ai_usage").delete().eq("agent", "escritor");
+    expect((await ana.client.from("ai_usage").select("cost_usd")).data).toEqual([{ cost_usd: 0.5 }]);
+    expect((await beto.client.from("ai_usage").select("*")).data).toEqual([]);
   });
 });

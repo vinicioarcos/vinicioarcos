@@ -37,6 +37,7 @@ export function Projects() {
       await repo.addFile(file, bytes ? new Blob([bytes as Uint8Array<ArrayBuffer>], { type: file.mime }) : null);
     }
     await repo.putAnnotations(data.annotations);
+    await repo.putKnowledge(data.knowledge);
     router.push(`/proyecto/${data.project.id}`);
   };
   const setDeleted = (p: Project, deletedAt: string | null) =>
@@ -55,7 +56,7 @@ export function Projects() {
       {!supabase && <p className="mb-6 text-sm text-muted">Modo local: no hay cuentas y los datos viven solo en este navegador. Exporta copias con regularidad.</p>}
       <div className="mb-6 flex flex-wrap gap-2">
         <Button variant="primary" disabled={busy} onClick={() => setCreating(true)}>Nuevo proyecto</Button>
-        <Button variant="outline" disabled={busy} onClick={() => void run(() => open({ ...demoProject(), versions: [], files: [], annotations: [] }))}>Crear el libro de demostración</Button>
+        <Button variant="outline" disabled={busy} onClick={() => void run(() => open({ ...demoProject(), versions: [], files: [], annotations: [], knowledge: [] }))}>Crear el libro de demostración</Button>
         <Button variant="outline" disabled={busy} onClick={() => file.current?.click()}>Importar una copia</Button>
         <input ref={file} type="file" hidden accept="application/json,application/zip,.json,.zip" aria-label="Archivo de copia" onChange={(e) => {
           const f = e.target.files?.[0];
@@ -103,7 +104,7 @@ export function Projects() {
       <Dialog open={creating} onClose={() => setCreating(false)} title="Nuevo proyecto">
         <MetaForm initial={{ title: "", meta: defaultMeta() }} submitLabel="Crear proyecto" onSubmit={async (title, meta) => {
           const project = makeProject(title, meta);
-          await open({ project, nodes: starterNodes(project.id), references: [], versions: [], files: [], annotations: [] });
+          await open({ project, nodes: starterNodes(project.id), references: [], versions: [], files: [], annotations: [], knowledge: [] });
         }} />
       </Dialog>
     </main>

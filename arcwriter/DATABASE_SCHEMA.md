@@ -32,13 +32,18 @@ Eliminación recuperable con `deleted_at`. `revision` cambia solo cuando cambia 
 - `annotations`: página, tipo, rectángulos relativos a la página, texto citado y comentario.
 - Bucket privado `research`, ruta `{project_id}/{file_id}`, con políticas por rol del proyecto y límite de 20 MB.
 
+## Aplicado: `supabase/migrations/20261228120000_phase3.sql`
+
+- `knowledge_entries`: entradas por proyecto, con referencia opcional y borrado recuperable.
+- `ai_usage`: gasto por usuario. Solo lectura e inserción; sin editar ni borrar, y la fecha la pone la base.
+- `document_versions.origin` admite `ai`.
+
 ## Planificado (sin migración todavía)
 
 | Fase | Tablas | Relaciones principales |
 |---|---|---|
 | 1-6 | workspaces, manuscripts | workspaces 1─n projects; projects 1─n manuscripts 1─n document_nodes |
 | 2 | tasks, document_comments | |
-| 3 | knowledge_entities, knowledge_relationships, ai_conversations, ai_messages, ai_usage, embeddings | embeddings con `vector` e índice HNSW, filtrados por project_id |
 | 4 | datasets, code_blocks | ligados a project_id y document_nodes |
 | 5 | publication_templates, exports | exports referencia el archivo en Storage |
 | 6 | activity_logs | solo inserción |

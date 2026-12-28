@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { KnowledgeEntry } from "@/domain/knowledge";
 import type { Annotation, ResearchFile } from "@/domain/library";
 import type { DocNode, DocVersion, NodePatch, Project, Reference } from "@/domain/types";
 import type { Repository } from "./repository";
@@ -42,6 +43,10 @@ export function supabaseRepository(client: SupabaseClient): Repository {
   const path = (f: ResearchFile) => `${f.projectId}/${f.id}`;
 
   const repo: Repository = {
+    listKnowledge: (projectId) => all<KnowledgeEntry>("knowledge_entries", "project_id", projectId),
+    async putKnowledge(list) {
+      if (list.length) check(await client.from("knowledge_entries").upsert(list.map(toRow)));
+    },
     listFiles: (projectId) => all<ResearchFile>("research_files", "project_id", projectId),
     async addFile(file, data) {
       if (data) check(await bucket().upload(path(file), data, { contentType: file.mime }));

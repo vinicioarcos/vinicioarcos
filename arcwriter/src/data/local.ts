@@ -1,4 +1,5 @@
 import Dexie, { type Table } from "dexie";
+import type { KnowledgeEntry } from "@/domain/knowledge";
 import type { Annotation, ResearchFile } from "@/domain/library";
 import type { DocNode, DocVersion, Project, Reference, WritingDay } from "@/domain/types";
 import type { Repository } from "./repository";
@@ -13,6 +14,7 @@ export class LocalDb extends Dexie {
   /** Se guarda como ArrayBuffer: es portable entre navegadores. */
   blobs!: Table<{ id: string; data: ArrayBuffer }, string>;
   annotations!: Table<Annotation, string>;
+  knowledge!: Table<KnowledgeEntry, string>;
   constructor(name = "arcwriter") {
     super(name);
     this.version(1).stores({ projects: "id", nodes: "id, projectId", writing: "[projectId+day], projectId" });
@@ -24,6 +26,7 @@ export class LocalDb extends Dexie {
         n.dueDate ??= "";
       }));
     this.version(3).stores({ files: "id, projectId", blobs: "id", annotations: "id, projectId, fileId" });
+    this.version(4).stores({ knowledge: "id, projectId" });
   }
 }
 
@@ -92,6 +95,10 @@ export function localRepository(db = new LocalDb()): Repository {
     listAnnotations: (projectId) => db.annotations.where({ projectId }).toArray(),
     async putAnnotations(list) {
       await db.annotations.bulkPut(list);
+    },
+    listKnowledge: (projectId) => db.knowledge.where({ projectId }).toArray(),
+    async putKnowledge(list) {
+      await db.knowledge.bulkPut(list);
     },
     addWriting: (projectId, day, words, seconds) =>
       db.transaction("rw", db.writing, async () => {

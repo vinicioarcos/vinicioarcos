@@ -1,6 +1,7 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { z } from "zod";
 import { newId } from "./factory";
+import { KNOWLEDGE_KINDS, type KnowledgeEntry, type KnowledgeKind } from "./knowledge";
 import { isUsableCsl } from "./references";
 import { fileProblem, FILE_TYPES, MAX_FILE, type Annotation, type ResearchFile } from "./library";
 import { NODE_KINDS, STATUSES, VERSION_ORIGINS, type DocNode, type DocVersion, type NodeKind, type NodeStatus, type Project, type Reference } from "./types";
@@ -52,6 +53,10 @@ const schema = z.object({
     rects: z.array(z.object({ x: z.number(), y: z.number(), w: z.number(), h: z.number() })),
     quote: z.string().max(10000), comment: z.string().max(10000), deletedAt: z.string().nullable(),
   })).max(50000).default([]),
+  knowledge: z.array(z.object({
+    kind: z.enum(Object.keys(KNOWLEDGE_KINDS) as [KnowledgeKind, ...KnowledgeKind[]]), title: z.string().min(1).max(200),
+    body: z.string().max(20000), tags: z.array(z.string()), referenceId: z.string().nullable(), deletedAt: z.string().nullable(),
+  })).max(20000).default([]),
 });
 
 /** Al cambiar los identificadores de las referencias hay que reescribir las citas. */
@@ -66,6 +71,7 @@ function remapCitations(doc: JSONContent, ids: Map<string, string>): JSONContent
 export interface Library {
   files: ResearchFile[];
   annotations: Annotation[];
+  knowledge?: KnowledgeEntry[];
 }
 
 export function toBackup(
@@ -105,7 +111,7 @@ export function fromZip(zip: Uint8Array) {
 
 export function fromBackup(json: string, entries: Record<string, Uint8Array> = {}): {
   project: Project; nodes: DocNode[]; references: Reference[]; versions: DocVersion[];
-  files: { file: ResearchFile; data: Uint8Array | null }[]; annotations: Annotation[];
+  files: { file: ResearchFile; data: Uint8Array | null }[]; annotations: Annotation[]; knowledge: KnowledgeEntry[];
 } {
   const data = schema.parse(JSON.parse(json));
   const now = new Date().toISOString();
@@ -153,5 +159,9 @@ export function fromBackup(json: string, entries: Record<string, Uint8Array> = {
   const annotations: Annotation[] = data.annotations.filter((a) => fileIds.has(a.fileId)).map((a) => ({
     ...a, id: newId(), projectId: project.id, fileId: fileIds.get(a.fileId)!, createdAt: now, updatedAt: now,
   }));
-  return { project, nodes, references, versions, files, annotations };
+  const knowledge: KnowledgeEntry[] = data.knowledge.map((k) => ({
+    ...k, id: newId(), projectId: project.id, createdAt: now, updatedAt: now,
+    referenceId: k.referenceId ? (refIds.get(k.referenceId) ?? null) : null,
+  }));
+  return { project, nodes, references, versions, files, annotations, knowledge };
 }

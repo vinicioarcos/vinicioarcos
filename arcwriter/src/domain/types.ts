@@ -136,7 +136,7 @@ export interface Reference {
 export const VERSION_ORIGINS = {
   manual: "Instantánea",
   auto: "Automática",
-  restore: "Antes de restaurar",
+  restore: "Antes de restaurar", ai: "Antes de aplicar IA",
 } as const;
 
 export interface DocVersion {

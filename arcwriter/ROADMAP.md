@@ -43,13 +43,27 @@
 - Estilos CSL propios; mapa mental; columnas configurables en kanban; dependencias en el cronograma.
 - Fusionar duplicados (hoy solo se señalan y se omiten al importar).
 
+## Fase 3: asistentes, contexto y conocimiento
+
+| Funcionalidad | Estado |
+|---|---|
+| Clave solo en servidor, acceso autorizado, tope mensual, registro | Verificado |
+| Perfiles de asistente, revisión previa del envío, fuentes, aceptar o rechazar | Verificado **con una API simulada**: falta probar con Claude real |
+| Base de conocimiento | Verificado (crear desde el asistente; permisos) |
+
+### Pendiente de la fase 3
+- Prueba con la API real y evaluación de la calidad de las respuestas.
+- RAG semántico con embeddings y pgvector (hoy: coincidencia de palabras). Requiere elegir un proveedor de embeddings.
+- Otros proveedores (OpenAI, Google, modelos locales).
+- Búsqueda de literatura en OpenAlex, Semantic Scholar, arXiv, Europe PMC, Unpaywall y Zotero.
+- Conversación de varios turnos; contexto de varios proyectos; relaciones entre entradas de conocimiento.
+
 ## Fases siguientes y criterios de aceptación
 
 | Fase | Contenido | Se acepta cuando |
 |---|---|---|
-| 3 | Asistentes IA, RAG con pgvector, base de conocimiento | Claves solo en servidor; cada propuesta se acepta o rechaza; respuestas con fuentes; límite de gasto |
 | 4 | Python con Pyodide, datos, gráficos | Código aislado en un worker con límite de tiempo y sin red; resultados ligados al código que los produjo |
 | 5 | Maquetación y exportación (PDF, DOCX, EPUB, LaTeX…) | Cada formato activado produce un archivo que abre en su herramienta, probado en CI |
 | 6 | Colaboración (Yjs), endurecimiento, despliegue | Dos usuarios editan a la vez sin pérdida; auditoría de seguridad y accesibilidad |
 
-No hay todavía nada de las fases 3 a 6, incluida la inteligencia artificial y la exportación a formatos editoriales.
+No hay todavía nada de las fases 4 a 6, incluida la exportación a formatos editoriales.

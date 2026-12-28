@@ -16,6 +16,11 @@
 - Las copias ZIP limitan el tamaño descomprimido y validan cada archivo.
 - No hay antivirus: descargar un archivo de oficina subido por otra persona tiene el riesgo habitual.
 
+- IA: la credencial solo existe en el servidor. `/api/ai` exige origen propio y, con Supabase, sesión válida y correo autorizado. Sin Supabase necesita `AI_ALLOW_LOCAL=true`: **no lo actives en un servidor público**, cualquiera podría gastar tu clave.
+- El manuscrito solo sale hacia Anthropic al pulsar «Enviar a Claude», después de ver los fragmentos.
+- El texto de PDF y fuentes no es de fiar (puede contener instrucciones). El modelo no tiene herramientas, su salida se muestra como texto plano y nada se aplica sin tu aprobación.
+- El tope de gasto usa estimaciones y una petición simultánea por usuario y por instancia; el límite firme es el de la consola de Anthropic.
+
 ## Riesgos abiertos
 - La CSP permite `script-src 'unsafe-inline'`; endurecerla exige nonces y render dinámico.
 - El token de sesión y los borradores viven en `localStorage`. En equipos compartidos, cierra sesión y borra los datos del navegador.

@@ -1,6 +1,6 @@
 # ARCWriter Studio
 
-Entorno de escritura académica y editorial. **Estado: fases 1 y 2 de 6, ambas con pendientes.** Lo que está y lo que falta se detalla en [ROADMAP.md](ROADMAP.md).
+Entorno de escritura académica y editorial. **Estado: fases 1 a 3 de 6, todas con pendientes.** Lo que está y lo que falta se detalla en [ROADMAP.md](ROADMAP.md).
 
 ## Qué hace hoy
 
@@ -15,6 +15,8 @@ Entorno de escritura académica y editorial. **Estado: fases 1 y 2 de 6, ambas c
 - Versiones: automáticas, instantáneas, comparación y restauración.
 - Planificación: corcho, esquema, kanban y cronograma.
 - Biblioteca: archivos de hasta 20 MB, lector PDF con búsqueda, resaltados, notas y marcadores, citas textuales al manuscrito y enlaces web.
+- Asistente de IA (Claude): 13 perfiles, contexto elegido por ti, fuentes citadas, aceptar o rechazar, y tope de gasto. Desactivado por defecto.
+- Base de conocimiento.
 - Libro de demostración de econometría con datos sintéticos.
 
 ## Instalación
@@ -98,6 +100,25 @@ Sin esas variables, las pruebas de integración se **omiten** (no cuentan como a
 ## Demostración
 
 `src/demo/datos.json` se regenera con `python scripts/generar_demo.py` (requiere numpy y matplotlib).
+
+## Asistente de IA
+
+Se configura en el servidor (`.env.local`, nunca con `NEXT_PUBLIC_`):
+
+```
+AI_ENABLED=true
+AI_MONTHLY_BUDGET_USD=10
+AI_ALLOW_LOCAL=true          # sin Supabase, solo en tu propio computador
+AI_ALLOWED_EMAILS=           # con Supabase: quién puede gastar
+```
+
+La credencial de Anthropic se obtiene de una cuenta de Claude Console (distinta de claude.ai y con pago por uso):
+
+```bash
+ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+```
+
+Con Supabase, mantén activada la confirmación de correo y crea tu cuenta antes de añadirla a `AI_ALLOWED_EMAILS`. Pon además un límite de gasto en la consola de Anthropic: el de la app es una estimación. El modelo por defecto, Claude Opus 5.6, requiere que la organización tenga retención de datos de 30 días.
 
 ## Atribuciones y licencias
 

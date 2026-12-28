@@ -1,5 +1,5 @@
 "use client";
-import { BookOpen, CalendarRange, Download, FolderOpen, LayoutDashboard, Library, Maximize2, Minimize2, PanelLeft, PanelRight, Search, Settings, Trash2 } from "lucide-react";
+import { BookOpen, BrainCircuit, CalendarRange, Download, FolderOpen, LayoutDashboard, Library, Maximize2, Minimize2, PanelLeft, PanelRight, Search, Settings, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { format, loadAssets } from "@/citation/engine";
@@ -19,7 +19,11 @@ import { Dashboard } from "./dashboard";
 import { download, slug } from "./download";
 import { createCitationStore, safeHtml } from "./editor/citation";
 import Editor from "./editor/editor";
+import { Assistant } from "./ai/assistant";
 import { History } from "./history";
+import { Knowledge } from "./knowledge";
+import { makeEntry, type KnowledgeEntry } from "@/domain/knowledge";
+import type { Editor as TiptapEditor } from "@tiptap/core";
 import { Library as ResearchLibrary } from "./library/library";
 import { Planning } from "./planning";
 import { References } from "./references";
@@ -30,7 +34,7 @@ import { Spine } from "./spine";
 import { ThemeButton, useTheme } from "./theme";
 import { Button, Dialog, IconButton } from "./ui";
 
-type View = "manuscript" | "planning" | "library" | "references" | "dashboard" | "settings" | "trash";
+type View = "manuscript" | "planning" | "library" | "knowledge" | "references" | "dashboard" | "settings" | "trash";
 const SAVE_LABEL: Record<SaveState, string> = {
   saved: "Guardado", dirty: "Sin guardar", saving: "Guardando…", error: "No se pudo guardar. Reintentar", conflict: "Conflicto de versiones",
 };
@@ -61,6 +65,9 @@ export function Workspace({ projectId }: { projectId: string }) {
   const [citationStore] = useState(createCitationStore);
   const [bibliography, setBibliography] = useState<string[]>([]);
   const [versionTick, setVersionTick] = useState(0);
+  const [knowledge, setKnowledge] = useState<KnowledgeEntry[]>([]);
+  const editorRef = useRef<TiptapEditor | null>(null);
+  const onEditor = useCallback((editor: TiptapEditor | null) => { editorRef.current = editor; }, []);
 
   const load = useCallback(async () => {
     const repo = getRepository();
@@ -68,6 +75,7 @@ export function Workspace({ projectId }: { projectId: string }) {
     if (!p || p.deletedAt) throw new Error("El proyecto no existe o no tienes acceso.");
     const list = await repo.listNodes(projectId);
     setReferences(await repo.listReferences(projectId));
+    setKnowledge(await repo.listKnowledge(projectId));
     setProject(p);
     setNodes(list);
     setSelected((s) => s ?? flatten(list)[0]?.node.id ?? null);
@@ -129,6 +137,11 @@ export function Workspace({ projectId }: { projectId: string }) {
   async function saveReferences(refs: Reference[]) {
     await getRepository().putReferences(refs);
     setReferences((list) => [...list.filter((r) => !refs.some((n) => n.id === r.id)), ...refs]);
+  }
+
+  async function saveKnowledge(entry: KnowledgeEntry) {
+    await getRepository().putKnowledge([entry]);
+    setKnowledge((list) => [...list.filter((k) => k.id !== entry.id), entry]);
   }
 
   async function addVersion(target: DocNode, origin: DocVersion["origin"], label = "") {
@@ -282,7 +295,7 @@ export function Workspace({ projectId }: { projectId: string }) {
     const list = await repo.listNodes(projectId);
     const files = await repo.listFiles(projectId);
     const json = toBackup(project, list, await repo.listReferences(projectId), await repo.listProjectVersions(projectId),
-      { files, annotations: await repo.listAnnotations(projectId) });
+      { files, annotations: await repo.listAnnotations(projectId), knowledge: await repo.listKnowledge(projectId) });
     // Con archivos, la copia es un ZIP que los incluye.
     const stored = files.filter((f) => !isLink(f));
     if (!stored.length) return download(`${slug(project.title)}.arcwriter.json`, json);
@@ -295,6 +308,7 @@ export function Workspace({ projectId }: { projectId: string }) {
   const paletteActions = [
     { label: "Nuevo capítulo", run: () => create("chapter", null) },
     { label: "Ver planificación", run: () => setView("planning") },
+    { label: "Ver conocimiento", run: () => setView("knowledge") },
     { label: "Ver biblioteca", run: () => setView("library") },
     { label: "Ver referencias", run: () => setView("references") },
     { label: "Ver métricas", run: () => setView("dashboard") },
@@ -310,7 +324,7 @@ export function Workspace({ projectId }: { projectId: string }) {
   );
   const editorArea = node ? (
     <Editor key={`${node.id}:${generation}`} content={initialContent!} editable onChange={(c) => edit(node, c)}
-      citations={citationStore} references={references} />
+      citations={citationStore} references={references} onReady={onEditor} />
   ) : <p className="p-10 text-muted">Elige un elemento del manuscrito o crea uno con el botón +.</p>;
 
   return (
@@ -337,6 +351,7 @@ export function Workspace({ projectId }: { projectId: string }) {
             {nav("planning", "Planificación", CalendarRange)}
             {nav("library", "Biblioteca", FolderOpen)}
             {nav("references", "Referencias", Library)}
+            {nav("knowledge", "Conocimiento", BrainCircuit)}
             {nav("dashboard", "Métricas", LayoutDashboard)}
             {nav("settings", "Datos del proyecto", Settings)}
             {nav("trash", "Papelera", Trash2)}
@@ -372,7 +387,11 @@ export function Workspace({ projectId }: { projectId: string }) {
                   <Panel id="inspector" defaultSize="280px" minSize="220px" maxSize="45%" className="bg-desk">
                     <Inspector node={node} nodes={nodes} editable onPatch={(p) => patch([{ id: node.id, patch: p }])}
                       history={<History key={node.id} node={node} editable refresh={versionTick} onRestore={restoreVersion}
-                        onSnapshot={async (label) => addVersion(await storedNode(node.id), "manual", label)} />} />
+                        onSnapshot={async (label) => addVersion(await storedNode(node.id), "manual", label)} />}
+                      assistant={<Assistant key={node.id} projectId={projectId} node={node} nodes={alive(nodes)} language={project.meta.language}
+                        references={references} knowledge={knowledge} getEditor={() => editorRef.current}
+                        onBeforeApply={async () => addVersion(await storedNode(node.id), "ai")}
+                        onKeep={(title, body) => saveKnowledge(makeEntry(projectId, "note", title, body, ["ia"]))} />} />
                   </Panel>
                 </>
               )}
@@ -386,6 +405,7 @@ export function Workspace({ projectId }: { projectId: string }) {
             <ResearchLibrary projectId={projectId} references={references} onSaveReferences={saveReferences}
               target={node && { id: node.id, title: node.title }} onInsertQuote={insertQuote} />
           )}
+          {view === "knowledge" && <Knowledge projectId={projectId} entries={knowledge} onSave={saveKnowledge} />}
           {view === "references" && (
             <References projectId={projectId} title={project.title} references={references} citations={citations} nodes={alive(nodes)} onSave={saveReferences}
               bibliography={bibliography.length > 0 && (
