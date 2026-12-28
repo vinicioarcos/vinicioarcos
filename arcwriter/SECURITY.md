@@ -20,8 +20,13 @@
 - El manuscrito solo sale hacia Anthropic al pulsar «Enviar a Claude», después de ver los fragmentos.
 - El texto de PDF y fuentes no es de fiar (puede contener instrucciones). El modelo no tiene herramientas, su salida se muestra como texto plano y nada se aplica sin tu aprobación.
 - El tope de gasto usa estimaciones y una petición simultánea por usuario y por instancia; el límite firme es el de la consola de Anthropic.
+- Python: corre en un worker dentro de un marco `sandbox="allow-scripts"` (origen opaco, sin IndexedDB, cookies ni sesión) con una CSP que solo permite descargar `/pyodide/`. Cada ejecución usa un marco nuevo. Probado: no alcanza `/api`, otras rutas, sitios externos ni IndexedDB.
+- `/pyodide/` responde con `Access-Control-Allow-Origin: *` porque el marco aislado no tiene origen; son archivos públicos.
+- Los resultados se muestran como texto; los gráficos solo se admiten como PNG en base64. Un proyecto importado puede traer resultados falsos: la huella detecta cambios, no es una firma.
+- El código ve los archivos de la biblioteca cuyo nombre menciona. No puede enviarlos fuera.
 
 ## Riesgos abiertos
+- El código puede agotar la memoria de la pestaña; no hay límite propio.
 - La CSP permite `script-src 'unsafe-inline'`; endurecerla exige nonces y render dinámico.
 - El token de sesión y los borradores viven en `localStorage`. En equipos compartidos, cierra sesión y borra los datos del navegador.
 - El modo local no cifra nada.

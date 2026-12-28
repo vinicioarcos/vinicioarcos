@@ -143,7 +143,7 @@ export function Workspace({ projectId }: { projectId: string }) {
   const dataFiles = useCallback(async (code: string) => {
     const repo = getRepository();
     const files = (await repo.listFiles(projectId))
-      .filter((f) => !f.deletedAt && !isLink(f) && ["csv", "tsv", "txt", "json", "xlsx"].includes(extension(f.name)) && code.includes(f.name));
+      .filter((f) => !f.deletedAt && !isLink(f) && ["csv", "tsv", "txt", "json"].includes(extension(f.name)) && code.includes(f.name));
     return Promise.all(files.map(async (f) => ({ name: f.name, data: new Uint8Array(await (await repo.getFileData(f)).arrayBuffer()) })));
   }, [projectId]);
 

@@ -21,7 +21,7 @@ Navegador
 | TypeScript 5.9 y no 7.x | El 7 es la reescritura nativa, recién publicada; la compatibilidad con Next y las herramientas no está comprobada aquí. |
 | KaTeX 0.18 y no 0.19 | Rango admitido por la extensión matemática de TipTap; 0.18.10 no tiene avisos en `npm audit`. |
 | Componentes propios sobre Radix, sin la CLI de shadcn/ui | La red de desarrollo no llega a su registro. |
-| Barras y calendario en CSS, sin ECharts | Bastan para estas métricas. ECharts entra en la fase 4. |
+| Barras y calendario en CSS, sin ECharts | Bastan para estas métricas. ECharts queda pendiente para gráficos interactivos. |
 
 ## Citas y versiones
 - Una cita es un nodo del documento con los identificadores de las referencias. No hay tabla `citations`: el texto es la única fuente de verdad sobre qué se cita y dónde.
@@ -32,6 +32,10 @@ Navegador
 - El navegador reúne y ordena los fragmentos (`src/ai`); `/api/ai` autoriza, comprueba el presupuesto y retransmite la respuesta en NDJSON (`src/server/ai.ts`).
 - Las fuentes viajan como documentos con citas activadas: la referencia a cada pasaje la da la API, no el texto generado.
 - Las citas y ecuaciones de la selección viajan como marcas ⟦n⟧; si la propuesta las pierde, no se puede sustituir.
+
+## Python reproducible
+- `src/python/sandbox.ts` genera el documento aislado; `runner.ts` lo carga con `srcdoc`, le pasa código y archivos, y lo destruye al terminar. Se usa `srcdoc` porque Chrome impide a un marco aislado cargado por URL pedir recursos a localhost.
+- El resultado es un nodo `codeOutput` del documento, justo debajo del bloque: viaja con las versiones y las copias sin tablas nuevas.
 
 ## Límites conocidos
 - Cada versión guarda el contenido completo, imágenes incluidas; no hay poda. Vigila el tamaño de la base de datos y de las copias (importación limitada a 20 MB).

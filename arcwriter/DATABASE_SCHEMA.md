@@ -44,8 +44,9 @@ Eliminación recuperable con `deleted_at`. `revision` cambia solo cuando cambia 
 |---|---|---|
 | 1-6 | workspaces, manuscripts | workspaces 1─n projects; projects 1─n manuscripts 1─n document_nodes |
 | 2 | tasks, document_comments | |
-| 4 | datasets, code_blocks | ligados a project_id y document_nodes |
 | 5 | publication_templates, exports | exports referencia el archivo en Storage |
 | 6 | activity_logs | solo inserción |
+
+La fase 4 no necesitó tablas: el código y sus resultados viven en el contenido del documento (`codeBlock`, `codeOutput`) y los datos son archivos de la biblioteca (`research_files`). Las tablas `datasets` y `code_blocks` se crearán si hace falta consultarlos entre documentos.
 
 Cada tabla llevará `project_id` indexado, RLS con `has_project_role` y, si es contenido del usuario, `deleted_at`.

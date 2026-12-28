@@ -38,6 +38,10 @@ export function comparableText(doc: JSONContent): string {
     case "bibliography": return "[bibliografía]\n";
     case "hardBreak": return "\n";
     case "horizontalRule": return "---\n";
+    case "codeOutput": {
+      const run = (doc.attrs?.run ?? {}) as { stdout?: string; value?: string; error?: string; figures?: string[] };
+      return `[resultado]\n${run.stdout ?? ""}${run.value ?? ""}${run.error ?? ""}\n[gráficos: ${run.figures?.length ?? 0}]\n`;
+    }
   }
   const inner = (doc.content ?? []).map(comparableText).join("");
   return ["paragraph", "heading", "codeBlock", "tableCell", "tableHeader"].includes(doc.type ?? "") ? `${inner}\n` : inner;

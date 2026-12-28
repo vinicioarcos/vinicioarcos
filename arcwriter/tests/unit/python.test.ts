@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createCitationStore } from "@/components/editor/citation";
 import { staleOutputs } from "@/components/editor/code-output";
 import { baseExtensions } from "@/components/editor/extensions";
+import { comparableText } from "@/domain/citations";
 import { sandboxDocument } from "@/python/sandbox";
 import { fingerprint } from "@/python/result";
 
@@ -21,5 +22,8 @@ describe("resultados reproducibles", () => {
     const html = sandboxDocument("http://localhost:3000/proyecto/1");
     expect(html).toContain("connect-src http://localhost:3000/pyodide/;");
     expect(html).toContain("default-src 'none'");
+  });
+  it("la comparación de versiones ve los cambios de resultado", () => {
+    expect(comparableText({ type: "codeOutput", attrs: { run: { stdout: "0.08\n", figures: ["x"] } } })).toContain("0.08");
   });
 });

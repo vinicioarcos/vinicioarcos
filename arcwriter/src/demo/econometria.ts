@@ -81,6 +81,18 @@ log_salario = [1.2 + 0.08 * x + random.gauss(0, 0.3) for x in educacion]
 ajuste = statistics.linear_regression(educacion, log_salario)
 print(f"Retorno estimado de un año de educación: {ajuste.slope:.4f} (valor verdadero 0.08)")
 print(f"Constante: {ajuste.intercept:.4f}")`),
+    p("El siguiente gráfico usa la librería Matplotlib (ver las instrucciones de instalación). Los datos también son sintéticos."),
+    code(`import random
+import matplotlib.pyplot as plt
+
+random.seed(2024)  # datos SINTÉTICOS
+educacion = [random.randint(6, 20) for _ in range(500)]
+log_salario = [1.2 + 0.08 * x + random.gauss(0, 0.3) for x in educacion]
+
+plt.scatter(educacion, log_salario, s=8, alpha=0.5)
+plt.xlabel("Años de educación")
+plt.ylabel("Log del salario")
+plt.title("Datos sintéticos")`),
     block("actividad", p("Cambia la semilla y el tamaño de la muestra. ¿Cuánto varía la estimación?")),
   ] },
   { title: "Referencias bibliográficas", synopsis: "Obras de consulta.", status: "borrador", kind: "references", body: [

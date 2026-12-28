@@ -1,4 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
+import { existsSync, readdirSync } from "node:fs";
+
+// Las librerías se descargan con `npm run python:paquetes`; sin ellas esta prueba se omite.
+const packages = existsSync("public/pyodide") && readdirSync("public/pyodide").some((f) => f.startsWith("statsmodels"));
 
 const editor = (page: Page) => page.getByRole("textbox", { name: "Texto del documento" });
 const output = (page: Page) => page.locator(".code-output");
@@ -80,4 +84,27 @@ test("detener un bucle infinito, mostrar errores y leer datos de la biblioteca",
   await expect(output(page)).toContainText("ZeroDivisionError", { timeout: 60_000 });
   await expect(output(page)).toContainText("30");
   await expect(output(page)).toContainText("Datos: ventas.csv");
+});
+
+test("pandas, statsmodels y un gráfico de Matplotlib", async ({ page }) => {
+  test.skip(!packages, "Faltan las librerías: npm run python:paquetes");
+  test.setTimeout(180_000);
+  await newCode(page, `import numpy as np
+import pandas as pd
+import statsmodels.formula.api as smf
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(1)
+datos = pd.DataFrame({"x": rng.normal(size=200)})
+datos["y"] = 1 + 2 * datos["x"] + rng.normal(size=200)
+modelo = smf.ols("y ~ x", datos).fit(cov_type="HC1")
+print("pendiente", round(modelo.params["x"], 1))
+plt.scatter(datos.x, datos.y)
+datos.head(3)`);
+  await run(page);
+  await expect(output(page)).toContainText("pendiente", { timeout: 150_000 });
+  await expect(output(page).locator("table tr")).toHaveCount(4);
+  const image = output(page).getByRole("img", { name: "Gráfico 1 generado por el código" });
+  await expect(image).toBeVisible();
+  expect(await image.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(200);
 });

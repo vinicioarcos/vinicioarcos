@@ -1,6 +1,6 @@
 # ARCWriter Studio
 
-Entorno de escritura académica y editorial. **Estado: fases 1 a 3 de 6, todas con pendientes.** Lo que está y lo que falta se detalla en [ROADMAP.md](ROADMAP.md).
+Entorno de escritura académica y editorial. **Estado: fases 1 a 4 de 6, todas con pendientes.** Lo que está y lo que falta se detalla en [ROADMAP.md](ROADMAP.md).
 
 ## Qué hace hoy
 
@@ -17,6 +17,8 @@ Entorno de escritura académica y editorial. **Estado: fases 1 a 3 de 6, todas c
 - Biblioteca: archivos de hasta 20 MB, lector PDF con búsqueda, resaltados, notas y marcadores, citas textuales al manuscrito y enlaces web.
 - Asistente de IA (Claude): 13 perfiles, contexto elegido por ti, fuentes citadas, aceptar o rechazar, y tope de gasto. Desactivado por defecto.
 - Base de conocimiento.
+- Python en el navegador (Pyodide), aislado y sin red: texto, tablas y gráficos guardados bajo el código que los produjo, con aviso si el código cambia.
+- Ecuaciones en bloque numeradas.
 - Libro de demostración de econometría con datos sintéticos.
 
 ## Instalación
@@ -32,6 +34,20 @@ npm run dev
 ```
 
 Abre <http://localhost:3000>. Sin configuración funciona en **modo local**: sin cuentas y con los datos solo en ese navegador.
+
+## Ejecutar Python
+
+En un bloque de código Python, pulsa **Ejecutar** o Ctrl+Intro. La biblioteca estándar funciona sin más. Para NumPy, pandas, Matplotlib, SciPy y statsmodels, descárgalas una vez (unos 40 MB, con verificación de huella):
+
+```bash
+npm run python:paquetes
+```
+
+- Para leer datos, sube el CSV, TSV, TXT o JSON a la Biblioteca y ábrelo por su nombre exacto: `pd.read_csv("ventas.csv")`.
+- Cada ejecución empieza de cero: un bloque no ve las variables de otro.
+- El código no tiene red. El límite es de 30 segundos una vez cargado Python.
+- El resultado indica la huella del código y de los archivos usados. El aviso de «código cambiado» compara solo el código: si cambias un archivo de datos, vuelve a ejecutar.
+- En Vercel, usa como *Build Command* `npm run python:paquetes && npm run build`.
 
 ## Con Supabase (cuentas y base de datos)
 
@@ -128,6 +144,7 @@ Con Supabase, mantén activada la confirmación de correo y crea tu cuenta antes
 
 ## Atribuciones y licencias
 
+- Python: [Pyodide](https://pyodide.org), MPL-2.0; cada paquete descargado conserva su propia licencia.
 - Lector PDF: [PDF.js](https://mozilla.github.io/pdf.js/), Apache-2.0. ZIP: fflate, MIT.
 - Citas: [citeproc-js](https://github.com/Juris-M/citeproc-js), © Frank Bennett, con licencia CPAL-1.0 o AGPL-1.0. Ambas imponen obligaciones (CPAL exige atribución visible, que la app muestra bajo la bibliografía). Revísalas antes de distribuir o comercializar.
 - Estilos y locales de `public/csl/`: [Citation Style Language](https://citationstyles.org), CC BY-SA 3.0.

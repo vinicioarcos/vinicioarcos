@@ -48,22 +48,38 @@
 | Funcionalidad | Estado |
 |---|---|
 | Clave solo en servidor, acceso autorizado, tope mensual, registro | Verificado |
-| Perfiles de asistente, revisión previa del envío, fuentes, aceptar o rechazar | Verificado **con una API simulada**: falta probar con Claude real |
+| Perfiles de asistente, revisión previa del envío, fuentes, aceptar o rechazar | Verificado con una API simulada; una primera respuesta de Claude real confirmada a mano (diciembre de 2026) |
 | Base de conocimiento | Verificado (crear desde el asistente; permisos) |
 
 ### Pendiente de la fase 3
-- Prueba con la API real y evaluación de la calidad de las respuestas.
+- Comprobar con la API real las fuentes, el aceptar o rechazar y el coste; evaluar la calidad de las respuestas.
 - RAG semántico con embeddings y pgvector (hoy: coincidencia de palabras). Requiere elegir un proveedor de embeddings.
 - Otros proveedores (OpenAI, Google, modelos locales).
 - Búsqueda de literatura en OpenAlex, Semantic Scholar, arXiv, Europe PMC, Unpaywall y Zotero.
 - Conversación de varios turnos; contexto de varios proyectos; relaciones entre entradas de conocimiento.
 
+## Fase 4: programación, datos y contenido reproducible
+
+| Funcionalidad | Estado |
+|---|---|
+| Python aislado en un worker, sin red ni acceso a los datos de la app, detener y límite de tiempo | Verificado (detener; el vencimiento de los 30 s no tiene prueba propia) |
+| Resultados ligados al código, aviso si cambia, datos de la biblioteca | Verificado |
+| Tablas de pandas, statsmodels y gráficos de Matplotlib | Verificado (la prueba se omite si no se descargaron las librerías) |
+| Ecuaciones en bloque numeradas | Implementado |
+
+### Pendiente de la fase 4
+- R, Julia y Stata: solo se editan.
+- Ejecutar todo el manuscrito de una vez, o compartir variables entre bloques.
+- Referencias cruzadas a ecuaciones, figuras y tablas; pies de figura.
+- Gráficos interactivos (ECharts); Excel (`openpyxl`); paquetes adicionales desde la interfaz.
+- Avisar cuando cambia un archivo de datos (hoy solo se registra su huella).
+- Límite de memoria para el código (hoy solo de tiempo).
+
 ## Fases siguientes y criterios de aceptación
 
 | Fase | Contenido | Se acepta cuando |
 |---|---|---|
-| 4 | Python con Pyodide, datos, gráficos | Código aislado en un worker con límite de tiempo y sin red; resultados ligados al código que los produjo |
 | 5 | Maquetación y exportación (PDF, DOCX, EPUB, LaTeX…) | Cada formato activado produce un archivo que abre en su herramienta, probado en CI |
 | 6 | Colaboración (Yjs), endurecimiento, despliegue | Dos usuarios editan a la vez sin pérdida; auditoría de seguridad y accesibilidad |
 
-No hay todavía nada de las fases 4 a 6, incluida la exportación a formatos editoriales.
+No hay todavía nada de las fases 5 y 6, incluida la exportación a formatos editoriales.
