@@ -103,7 +103,7 @@ npx supabase db push
 4. En Supabase, Authentication: pon la URL de producción como *Site URL* y **activa la confirmación por correo** (compartir un proyecto depende de ella).
 5. No actives `AI_ALLOW_LOCAL` en un servidor público.
 
-Desplegado el 29-12-2026 en https://arcwriter.vercel.app (Supabase y Vercel, con las variables del paso 3). La compilación terminó sin errores y la página responde con la política de seguridad de ese proyecto. **Sin probar en producción:** registro, correo de confirmación, edición simultánea y ejecución de Python.
+Desplegado el 29-12-2026 en https://arcwriter.vercel.app (Supabase y Vercel, con las variables del paso 3). La compilación terminó sin errores y la página responde con la política de seguridad de ese proyecto. **Probado en producción:** registro, confirmación por correo, inicio de sesión y guardado de texto. **Sin probar en producción:** edición simultánea y ejecución de Python.
 
 El correo incluido en Supabase solo llega a los miembros de tu organización y tiene un límite bajo; para que se registren otras personas configura un SMTP propio en Authentication.
 
