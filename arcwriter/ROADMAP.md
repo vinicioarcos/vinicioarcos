@@ -98,7 +98,7 @@
 | Edición simultánea y trabajo sin conexión | Verificado con dos navegadores contra Supabase local |
 | Revisión de seguridad por un agente independiente y correcciones | Hecha; riesgos abiertos en SECURITY.md |
 | Accesibilidad: reglas automáticas de axe en tres temas y uso a 320 px | Verificado |
-| Despliegue en Vercel con Supabase | Desplegado; registro y guardado probados; **sin probar en producción** la colaboración ni Python |
+| Despliegue en Vercel con Supabase | Desplegado; registro, guardado y Python probados; **sin probar en producción** la colaboración |
 
 ### Pendiente de la fase 6
 - Desplegar y probar en producción.
