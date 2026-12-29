@@ -22,7 +22,7 @@
 - Comentarios, control de cambios, marcadores, buscar y reemplazar, edición Markdown, vista dividida.
 - Menús contextuales con clic derecho; navegación del árbol con flechas.
 - Recuperación de contraseña. Interfaz en inglés.
-- Despliegue real en Vercel (documentado, sin probar).
+- Despliegue real en Vercel (hecho después, en la fase 6).
 
 ## Fase 2: planificación, referencias y versiones
 
@@ -98,7 +98,7 @@
 | Edición simultánea y trabajo sin conexión | Verificado con dos navegadores contra Supabase local |
 | Revisión de seguridad por un agente independiente y correcciones | Hecha; riesgos abiertos en SECURITY.md |
 | Accesibilidad: reglas automáticas de axe en tres temas y uso a 320 px | Verificado |
-| Despliegue en Vercel con Supabase | Preparado (`vercel.json`), **sin ejecutar** |
+| Despliegue en Vercel con Supabase | Desplegado; **sin probar en producción** el registro, la colaboración ni Python |
 
 ### Pendiente de la fase 6
 - Desplegar y probar en producción.
